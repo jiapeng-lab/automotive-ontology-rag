@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<REQ-IF xmlns="http://www.omg.org/spec/ReqIF/20110401/reqif.xsd">
+  <CORE-CONTENT>
+    <REQ-IF-CONTENT>
+      <SPEC-OBJECTS>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-01-INT-01">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-01-INT-01"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[软件算法 / Audio DSP | MISSING_INFO] 集成并标定 ActiveNoiseX RNC（主动路噪消除算法）（完整版方案） | 约束: DSP 预算 180 MIPS / 1.4 MB；功放独立通道 &gt;= 6 路 | 硬件依赖: 满血喇叭拓扑: FRONT_WOOFER, REAR_COAX, SUBWOOFER；降级最低拓扑: FRONT_WOOFER, REAR_COAX | 缺失项: [缺关键输入] RNC 目标降噪量 (dB) 与测试车速/路面工况 | 来源: NEW-OEM-01 / E-ALGO-ALGO-ACTIVENX-RNC (internal_algo_ontology.json (ALGO-ACTIVENX-RNC))"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-01-INT-02">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-01-INT-02"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[整车传感与总线接口（隐含前置展开） | MISSING_INFO] 为 ALGO-ACTIVENX-RNC 提供配套传感器、总线延迟与安全通道支撑 | 约束: chassis_accelerometers &gt;= 4pcs（全车4轮路噪参考需至少 4 颗底盘三轴加速度计）；cabin_error_mics &gt;= 4pcs（座舱需至少 4 颗误差参考麦克风）；a2b_loop_latency_ms &lt;= 1.5ms（A2B 传感与音频回传延迟需 &lt;=1.5ms） | 硬件依赖: 需与整车电子电气架构/线束团队在立项期冻结接口 | 缺失项: [缺关键输入] 底盘加速度计数量、座舱误差麦数量及 A2B 回传延迟 | 来源: NEW-OEM-01 / E-ALGO-ALGO-ACTIVENX-RNC -&gt; 传感器与总线约束(sensor_requirements)"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-01-INT-03">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-01-INT-03"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[软件算法 / Audio DSP | MISSING_INFO] 集成并标定 SeatZone / Personal Audio Zone（头枕独立私密声区算法）（完整版方案） | 约束: DSP 预算 95 MIPS / 0.7 MB；功放独立通道 &gt;= 4 路 | 硬件依赖: 满血喇叭拓扑: HEADREST_DRIVER, HEADREST_PASSENGER；降级最低拓扑: HEADREST_DRIVER | 缺失项: [缺关键输入] 副驾头枕喇叭及独立功放通道 (HEADREST_PASSENGER) | 来源: NEW-OEM-01 / E-ALGO-ALGO-SEAT-ZONE (internal_algo_ontology.json (ALGO-SEAT-ZONE))"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-01-INT-04">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-01-INT-04"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[系统资源与平台架构（跨算法核算） | MISSING_INFO] 核算 2 项叠加算法的总 DSP 算力、内存及功放独立通道余量 | 约束: 本次转换涉及算法合计需 DSP &gt;= 275 MIPS、RAM &gt;= 2.1 MB | 硬件依赖: 客户未提供功放独立通道数与 DSP 芯片型号，需补充硬件基线表以核验算力余量 | 缺失项: [缺关键输入] 整车喇叭清单、功放独立通道数及 DSP 可用算力/内存 | 来源: NEW-OEM-01 / 多算法超边资源聚合核算 (KAG 规则层)"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-02-INT-01">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-02-INT-01"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[软件算法 / Audio DSP | CONFLICT_GAP] 集成并标定 SpatialSurround 3D（三维沉浸环绕声算法）（降级方案：SS3D-2D / 虚拟高度环绕模式（无物理天空声道）（因客户明确不布置顶棚天空喇叭）） | 约束: DSP 预算 140 MIPS / 1.1 MB；功放独立通道 &gt;= 10 路 | 硬件依赖: 满血喇叭拓扑: FRONT_WOOFER, FRONT_MID, CENTER, REAR_COAX, SURROUND_REAR, ROOF_HEIGHT；降级最低拓扑: FRONT_WOOFER, FRONT_MID, CENTER, REAR_COAX, SURROUND_REAR | 缺失项: [硬件冲突] 物理顶棚天空喇叭 (ROOF_HEIGHT) | 来源: NEW-OEM-02 / E-ALGO-ALGO-SS3D (internal_algo_ontology.json (ALGO-SS3D))"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-02-INT-02">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-02-INT-02"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[软件算法 / Audio DSP | MISSING_INFO] 集成并标定 AudioRestore（有损压缩音源实时修复算法）（完整版方案） | 约束: DSP 预算 35 MIPS / 0.25 MB；功放独立通道 &gt;= 4 路 | 硬件依赖: 满血喇叭拓扑: FRONT_TWEETER, FRONT_MID, FRONT_WOOFER；降级最低拓扑: FRONT_WOOFER | 缺失项: [需确认边界] A柱独立高音单元配置与蓝牙编解码格式 | 来源: NEW-OEM-02 / E-ALGO-ALGO-AUDIO-RESTORE (internal_algo_ontology.json (ALGO-AUDIO-RESTORE))"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-02-INT-03">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-02-INT-03"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[系统资源与平台架构（跨算法核算） | MISSING_INFO] 核算 2 项叠加算法的总 DSP 算力、内存及功放独立通道余量 | 约束: 本次转换涉及算法合计需 DSP &gt;= 175 MIPS、RAM &gt;= 1.35 MB | 硬件依赖: 客户未提供功放独立通道数与 DSP 芯片型号，需补充硬件基线表以核验算力余量 | 缺失项: [缺关键输入] 整车喇叭清单、功放独立通道数及 DSP 可用算力/内存 | 来源: NEW-OEM-02 / 多算法超边资源聚合核算 (KAG 规则层)"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-03-INT-01">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-03-INT-01"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[软件算法 / Audio DSP | READY] 集成并标定 ActiveNoiseX ESE + AVAS（车内声浪模拟与车外行人提示音）（完整版方案） | 约束: DSP 预算 45 MIPS / 0.35 MB；功放独立通道 &gt;= 4 路 | 硬件依赖: 满血喇叭拓扑: FRONT_WOOFER, SUBWOOFER, EXT_AVAS_SPEAKER；降级最低拓扑: FRONT_WOOFER, EXT_AVAS_SPEAKER | 缺失项: 无缺失 | 来源: NEW-OEM-03 / E-ALGO-ALGO-ESE-AVAS (internal_algo_ontology.json (ALGO-ESE-AVAS))"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-03-INT-02">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-03-INT-02"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[整车传感与总线接口（隐含前置展开） | MISSING_INFO] 为 ALGO-ESE-AVAS 提供配套传感器、总线延迟与安全通道支撑 | 约束: external_avas_safety_channel &gt;= 1ch（车外 AVAS 需具备独立安全功放通道）；canfd_vehicle_signal_ms &lt;= 20ms（油门/车速 CAN-FD 信号刷新周期需 &lt;=20ms 以防声浪滞后） | 硬件依赖: 需与整车电子电气架构/线束团队在立项期冻结接口 | 缺失项: [需确认边界] 车外 AVAS 独立 ASIL-B 安全通道与 CAN-FD 车速信号周期 | 来源: NEW-OEM-03 / E-ALGO-ALGO-ESE-AVAS -&gt; 传感器与总线约束(sensor_requirements)"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-04-INT-01">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-04-INT-01"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[软件算法 / Audio DSP | CONFLICT_GAP] 集成并标定 ActiveNoiseX RNC（主动路噪消除算法）（受限降级：前排主降噪 RNC-Lite 模式（客户仅提供 2 颗加速度计，满血需 &gt;=4 颗）） | 约束: 30-300Hz 路噪消除目标 &gt;= 6.0 dB；DSP 预算 180 MIPS / 1.4 MB；功放独立通道 &gt;= 6 路 | 硬件依赖: 满血喇叭拓扑: FRONT_WOOFER, REAR_COAX, SUBWOOFER；降级最低拓扑: FRONT_WOOFER, REAR_COAX | 缺失项: [硬件冲突] 后桥底盘加速度计（当前仅 2 颗 / 满血需 &gt;=4 颗） | 来源: NEW-OEM-04 / E-ALGO-ALGO-ACTIVENX-RNC (internal_algo_ontology.json (ALGO-ACTIVENX-RNC))"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-04-INT-02">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-04-INT-02"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[整车传感与总线接口（隐含前置展开） | MISSING_INFO] 为 ALGO-ACTIVENX-RNC 提供配套传感器、总线延迟与安全通道支撑 | 约束: chassis_accelerometers &gt;= 4pcs（全车4轮路噪参考需至少 4 颗底盘三轴加速度计）；cabin_error_mics &gt;= 4pcs（座舱需至少 4 颗误差参考麦克风）；a2b_loop_latency_ms &lt;= 1.5ms（A2B 传感与音频回传延迟需 &lt;=1.5ms） | 硬件依赖: 需与整车电子电气架构/线束团队在立项期冻结接口 | 缺失项: [缺关键输入] 座舱误差麦数量 (&gt;=4颗) 与 A2B 环路延迟 (&lt;=1.5ms) | 来源: NEW-OEM-04 / E-ALGO-ALGO-ACTIVENX-RNC -&gt; 传感器与总线约束(sensor_requirements)"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-04-INT-03">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-04-INT-03"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[软件算法 / Audio DSP | READY] 集成并标定 SeatZone / Personal Audio Zone（头枕独立私密声区算法）（单区方案：仅主驾独立头枕声区（主驾导航/通话私密播报）） | 约束: DSP 预算 95 MIPS / 0.7 MB；功放独立通道 &gt;= 4 路 | 硬件依赖: 满血喇叭拓扑: HEADREST_DRIVER, HEADREST_PASSENGER；降级最低拓扑: HEADREST_DRIVER | 缺失项: 无缺失 | 来源: NEW-OEM-04 / E-ALGO-ALGO-SEAT-ZONE (internal_algo_ontology.json (ALGO-SEAT-ZONE))"/>
+          </VALUES>
+        </SPEC-OBJECT>
+        <SPEC-OBJECT IDENTIFIER="OBJ-NEW-OEM-04-INT-04">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="NEW-OEM-04-INT-04"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="[系统资源与平台架构（跨算法核算） | MISSING_INFO] 核算 2 项叠加算法的总 DSP 算力、内存及功放独立通道余量 | 约束: 本次转换涉及算法合计需 DSP &gt;= 275 MIPS、RAM &gt;= 2.1 MB | 硬件依赖: 客户当前仅提供 12 路功放，需核算喇叭独立通道占用是否超限 | 缺失项: [缺关键输入] DSP 芯片可用 MIPS/RAM 上限与喇叭通道分配表 | 来源: NEW-OEM-04 / 多算法超边资源聚合核算 (KAG 规则层)"/>
+          </VALUES>
+        </SPEC-OBJECT>
+      </SPEC-OBJECTS>
+    </REQ-IF-CONTENT>
+  </CORE-CONTENT>
+</REQ-IF>

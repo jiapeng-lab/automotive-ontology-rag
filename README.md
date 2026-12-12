@@ -10,8 +10,10 @@
 
 ```text
 .
-├── app.py                           # ⭐ 一键启动本地可视化 Web 工作台（零依赖，拖拽上传文件即可用）
+├── app.py                           # ⭐ 一键启动本地可视化 Web 工作台（零依赖，拖拽上传 + 多结构模板导出）
 ├── 启动工具.command / 启动工具.bat   # ⭐ macOS / Windows 双击直接打开浏览器工作台
+├── test_files/                      # ⭐ 全部 8 种格式的测试样例文件（.xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf）
+├── templates/                       # ⭐ 预制 5 套不同结构的需求输出模板文档（SYS.2 / Compliance / OpenPoints / 多Sheet分工 / ReqIF）
 ├── audio_algo_adaptation_demo/      # 核心：音响算法适配度评估 + 多格式新需求转换器（OG-RAG + 可选 LLM）
 │   ├── input_oem_tables/            #   模拟车企 3 张输入表（喇叭清单 / 硬件传感 / 算法需求）
 │   ├── sample_multi_format_inputs/  #   4 种车企多格式样例（.xlsx 多Sheet合并单元格 / .docx / .reqif / .md）

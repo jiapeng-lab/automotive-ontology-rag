@@ -32,11 +32,17 @@ BENCH_DIR = ROOT_DIR / "benchmark_dataset_eval"
 
 sys.path.insert(0, str(DEMO_DIR))
 from convert_requirement import (  # noqa: E402
+    DEFAULT_NEW_OEM_REQUIREMENTS,
     convert_offline,
     extract_entities_with_llm_or_local,
     maybe_enhance_with_llm,
     render_markdown,
     retrieve_algo_hyperedges_for_new_req,
+)
+from export_templates import (  # noqa: E402
+    TEMPLATE_CATALOG,
+    build_preset_template_files,
+    export_document,
 )
 from input_loader import SUPPORTED_EXTS, load_requirements_from_path  # noqa: E402
 from llm_client import OpenAICompatClient  # noqa: E402
@@ -254,8 +260,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <div class="container">
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('convert', this)">1. 外部需求 → 内部标准需求转换</button>
-    <button class="tab-btn" onclick="switchTab('bench', this)">2. 传统切分 vs OG-RAG 30题对比</button>
-    <button class="tab-btn" onclick="switchTab('ontology', this)">3. 内部算法本体 & 超图浏览</button>
+    <button class="tab-btn" onclick="switchTab('templates', this)">2. 预制文档结构模板库</button>
+    <button class="tab-btn" onclick="switchTab('bench', this)">3. 传统切分 vs OG-RAG 30题对比</button>
+    <button class="tab-btn" onclick="switchTab('ontology', this)">4. 内部算法本体 & 超图浏览</button>
   </div>
 
   <!-- TAB 1: 需求转换 -->
@@ -303,16 +310,29 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
       <div class="card">
         <h2>
-          <span>转换结果（内部工程需求 + 待澄清清单）</span>
+          <span>转换结果（内部工程需求 + 缺失项精确映射）</span>
           <span class="row" id="exportBtns" style="display:none;">
-            <button class="btn btn-outline btn-sm" onclick="downloadCsv()">⬇️ 导出 Excel (.csv)</button>
-            <button class="btn btn-outline btn-sm" onclick="copyMarkdown()">📋 复制 Markdown</button>
+            <select id="templateSelect" onchange="syncFormatOptions()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:#fff;"></select>
+            <select id="formatSelect" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:#fff;"></select>
+            <button class="btn btn-primary btn-sm" onclick="exportSelected()">⬇️ 按所选结构导出</button>
+            <button class="btn btn-outline btn-sm" onclick="copyMarkdown()">📋 复制MD</button>
           </span>
         </h2>
         <div id="resultArea" style="color:var(--muted);font-size:14px;">
-          在左侧上传一个车企 Excel / Word / ReqIF 文件，或点击上方的「一键试跑样例」，即可实时查看转换结果。
+          在左侧上传一个车企 Excel / Word / ReqIF 文件，或点击上方的「一键试跑样例」，即可实时查看转换结果，并在右上角选择不同结构模板（SYS.2 研发单 / Compliance Matrix / Open Points / 多Sheet跨部门分工 / DOORS ReqIF）导出真 Excel / Word 文件。
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 预制文档结构模板库 -->
+  <div id="tab-templates" class="tab-panel">
+    <div class="card">
+      <h2>预制需求文档结构模板库（支持一键预览字段 & 下载样例模板）</h2>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        系统已预置 5 套汽车需求工程标准输出结构（对应本地 <code>templates/</code> 目录）。转换任意车企需求后，可在「标签 1」右上角自由切换导出为以下任意结构和格式（真多 Sheet <code>.xlsx</code> / 真 <code>.docx</code> / <code>.reqif</code> / <code>.csv</code> / <code>.md</code> / <code>.json</code>）。
+      </div>
+      <div id="templateGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;"></div>
     </div>
   </div>
 
@@ -576,13 +596,69 @@ function renderResults(data) {
   document.getElementById('resultArea').innerHTML = html || '无有效需求条目。';
 }
 
-function downloadCsv() {
-  if (!lastResult) return;
-  const blob = new Blob([lastResult.csv], { type: 'text/csv;charset=utf-8;' });
+let templateCatalog = [];
+const FMT_LABELS = {
+  xlsx: '.xlsx (真Excel工作簿)',
+  docx: '.docx (真Word文档)',
+  csv: '.csv (表格)',
+  md: '.md (Markdown)',
+  reqif: '.reqif (DOORS标准)',
+  json: '.json (结构化数据)'
+};
+
+function syncFormatOptions() {
+  const tplId = document.getElementById('templateSelect').value;
+  const tpl = templateCatalog.find(t => t.id === tplId) || templateCatalog[0];
+  if (!tpl) return;
+  const fSel = document.getElementById('formatSelect');
+  fSel.innerHTML = tpl.formats.map(f => `<option value="${f}" ${f===tpl.default_format?'selected':''}>${FMT_LABELS[f] || '.'+f}</option>`).join('');
+}
+
+async function exportSelected() {
+  if (!lastResult || !lastResult.items) return;
+  const template_id = document.getElementById('templateSelect').value;
+  const format = document.getElementById('formatSelect').value;
+  const resp = await fetch('/api/export', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: lastResult.items, template_id, format })
+  });
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    alert('导出失败：' + (err.error || resp.statusText));
+    return;
+  }
+  const blob = await resp.blob();
+  const disp = resp.headers.get('Content-Disposition') || '';
+  const m = disp.match(/filename="?([^"]+)"?/);
+  const fname = m ? decodeURIComponent(m[1]) : `export_${template_id}.${format}`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'converted_internal_requirements.csv';
+  a.download = fname;
   a.click();
+}
+
+function downloadPresetTemplate(tplId, fmt) {
+  window.location.href = `/api/preset-template?template_id=${encodeURIComponent(tplId)}&format=${encodeURIComponent(fmt)}`;
+}
+
+function renderTemplates() {
+  const tSel = document.getElementById('templateSelect');
+  tSel.innerHTML = templateCatalog.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  syncFormatOptions();
+
+  document.getElementById('templateGrid').innerHTML = templateCatalog.map(t => `
+    <div style="border:1px solid var(--border);border-radius:10px;padding:15px;background:#fcfdff;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="font-weight:700;font-size:15px;color:#1e3a8a;">${esc(t.name)}</div>
+        <div style="font-size:12px;color:var(--success);font-weight:600;margin:4px 0;">适用对象：${esc(t.audience)}</div>
+        <div style="font-size:13px;color:#334155;margin:8px 0;">${esc(t.description)}</div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        ${t.formats.map(f => `<button class="btn btn-outline btn-sm" onclick="downloadPresetTemplate('${esc(t.id)}','${esc(f)}')">⬇️ 下载 ${esc(FMT_LABELS[f] || '.'+f)} 模板</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
 }
 
 async function copyMarkdown() {
@@ -772,6 +848,9 @@ document.getElementById('fileInput').addEventListener('change', e => uploadFile(
 
   ontologyData = await (await fetch('/api/ontology')).json();
   renderOntology();
+
+  templateCatalog = await (await fetch('/api/templates')).json();
+  renderTemplates();
 })();
 </script>
 </body>
@@ -818,6 +897,20 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self._send_json(load_benchmark_payload())
         elif parsed.path == "/api/ontology":
             self._send_json(load_ontology_payload())
+        elif parsed.path == "/api/templates":
+            self._send_json(TEMPLATE_CATALOG)
+        elif parsed.path == "/api/preset-template":
+            qs = parse_qs(parsed.query)
+            tpl_id = qs.get("template_id", ["sys2_internal"])[0]
+            fmt = qs.get("format", ["xlsx"])[0]
+            sample_res = run_conversion_pipeline(DEFAULT_NEW_OEM_REQUIREMENTS, use_llm=False)
+            raw_bytes, fname, ctype = export_document(sample_res["items"], tpl_id, fmt)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+            self.send_header("Content-Length", str(len(raw_bytes)))
+            self.end_headers()
+            self.wfile.write(raw_bytes)
         else:
             self._send_json({"error": "Not found"}, status=404)
 
@@ -886,6 +979,18 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     model=qs.get("model", [""])[0],
                 )
                 self._send_json(res)
+            elif parsed.path == "/api/export":
+                body = json.loads(self._read_body().decode("utf-8"))
+                items = body.get("items") or []
+                tpl_id = body.get("template_id", "sys2_internal")
+                fmt = body.get("format", "xlsx")
+                raw_bytes, fname, ctype = export_document(items, tpl_id, fmt)
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+                self.send_header("Content-Length", str(len(raw_bytes)))
+                self.end_headers()
+                self.wfile.write(raw_bytes)
             else:
                 self._send_json({"error": "Not found"}, status=404)
         except Exception as exc:
