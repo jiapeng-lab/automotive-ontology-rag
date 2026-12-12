@@ -194,11 +194,37 @@ def convert_offline(
     hg: OGRAGHypergraph,
     clues: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """确定性实体规则展开：将 OG-RAG 命中的算法超边展开为标准化内部工程需求 + 待澄清清单"""
+    """
+    确定性实体规则展开：
+    将 OG-RAG 命中的算法超边展开为标准化内部工程需求，并将每条「外部缺失信息/硬件冲突」
+    精确挂钩到受影响的内部需求 ID（readiness_status + missing_items + missing_mappings）。
+    """
     clues = clues if clues is not None else extract_explicit_numbers(req_text)
     internal_reqs: list[dict[str, Any]] = []
+    missing_mappings: list[dict[str, str]] = []
     open_points: list[str] = []
     seq = 1
+
+    def add_missing(
+        req_id: str,
+        module: str,
+        field: str,
+        severity: str,
+        impact: str,
+        question: str,
+        target_list: list[dict[str, str]],
+    ) -> None:
+        entry = {
+            "linked_internal_req_id": req_id,
+            "linked_module": module,
+            "missing_field": field,
+            "severity": severity,  # 硬件冲突 / 缺关键输入 / 需确认边界
+            "impact": impact,
+            "suggested_question": question,
+        }
+        target_list.append(entry)
+        missing_mappings.append(entry)
+        open_points.append(f"[{req_id} | {severity}] 缺失「{field}」：{question}")
 
     total_mips = 0
     total_ram = 0.0
@@ -208,40 +234,110 @@ def convert_offline(
         total_mips += algo["dsp_mips"]
         total_ram += algo["dsp_ram_mb"]
 
+        algo_req_id = f"{input_id}-INT-{seq:02d}"
+        algo_module = "软件算法 / Audio DSP"
+        algo_missing: list[dict[str, str]] = []
+        algo_status = "READY"
+
         # 1) 核心算法集成内部需求
         mode_note = "完整版方案"
         if aid == "ALGO-SS3D" and clues.get("no_roof_speaker"):
             mode_note = f"降级方案：{algo['degraded_mode_name']}（因客户明确不布置顶棚天空喇叭）"
-        elif aid == "ALGO-ACTIVENX-RNC" and clues.get("accelerometers", 99) < 4:
-            mode_note = (
-                f"受限降级：{algo['degraded_mode_name']}（客户仅提供 {clues['accelerometers']} 颗加速度计，满血需 >=4 颗）"
+            algo_status = "CONFLICT_GAP"
+            add_missing(
+                algo_req_id,
+                algo_module,
+                "物理顶棚天空喇叭 (ROOF_HEIGHT)",
+                "硬件冲突",
+                "缺少物理天空喇叭，无法交付原生 3D 物理高度声场，已自动切为 SS3D-2D 虚拟高度降级模式。",
+                "请客户书面确认接受 SS3D-2D 虚拟高度降级效果，或在顶棚补齐 2~4 颗天空喇叭并升级至 14~16 路功放。",
+                algo_missing,
             )
-        elif aid == "ALGO-SEAT-ZONE" and clues.get("driver_only_headrest"):
-            mode_note = f"单区方案：{algo['degraded_mode_name']}"
+        elif aid == "ALGO-SS3D":
+            algo_status = "MISSING_INFO"
+            add_missing(
+                algo_req_id,
+                algo_module,
+                "顶棚天空喇叭布置方案 (ROOF_HEIGHT)",
+                "缺关键输入",
+                "未明确是否有顶棚天空喇叭，直接决定本条内部需求走原生 3D 还是降级 SS3D-2D 算法分支。",
+                "请确认车型顶棚是否布置 2~4 颗物理天空喇叭(ROOF_HEIGHT)及对应功放通道数。",
+                algo_missing,
+            )
 
         metric_desc = f"DSP 预算 {algo['dsp_mips']} MIPS / {algo['dsp_ram_mb']} MB；功放独立通道 >= {algo['min_independent_amp_channels']} 路"
         if aid == "ALGO-ACTIVENX-RNC":
             if "target_db" in clues:
                 metric_desc = f"30-300Hz 路噪消除目标 >= {clues['target_db']} dB；" + metric_desc
             else:
-                open_points.append("【RNC 指标缺失】车企未明确 30-300Hz 目标降噪量（dB）与测试路面/车速工况，需确认是否按基线 >=5dB 验收。")
-            if "accelerometers" not in clues:
-                open_points.append("【RNC 传感器待确认】需确认前后桥悬架是否预留 >=4 颗三轴加速度计及座舱 >=4 颗误差麦。")
-            elif clues["accelerometers"] < 4 and clues.get("target_db", 0) >= 5:
-                open_points.append(
-                    f"【RNC 指标与硬件冲突】客户要求 >={clues['target_db']}dB 但仅配 {clues['accelerometers']} 颗加速度计，需与客户对齐：补齐后桥 2 颗加速度计，或将降噪验收指标降为 2.5~3.5dB。"
+                algo_status = "MISSING_INFO"
+                add_missing(
+                    algo_req_id,
+                    algo_module,
+                    "RNC 目标降噪量 (dB) 与测试车速/路面工况",
+                    "缺关键输入",
+                    "缺少量化验收指标，算法标定团队无法锁定目标收敛深度与验收红线。",
+                    "请明确 30-300Hz 粗糙路面目标降噪量（如是否按 >=5dB @ 60km/h 验收）。",
+                    algo_missing,
+                )
+            if clues.get("accelerometers", 99) < 4:
+                mode_note = (
+                    f"受限降级：{algo['degraded_mode_name']}（客户仅提供 {clues['accelerometers']} 颗加速度计，满血需 >=4 颗）"
+                )
+                algo_status = "CONFLICT_GAP"
+                add_missing(
+                    algo_req_id,
+                    algo_module,
+                    f"后桥底盘加速度计（当前仅 {clues['accelerometers']} 颗 / 满血需 >=4 颗）",
+                    "硬件冲突",
+                    "加速度计不足导致无法覆盖后轮激励，全车降噪量预计衰减至 2.5~3.5dB，无法达到 >=5dB 目标。",
+                    f"当前仅配 {clues['accelerometers']} 颗加速度计，请确认后桥补齐 2 颗加速度计，或将验收标准降级为前排 RNC-Lite（2.5~3.5dB）。",
+                    algo_missing,
                 )
 
-        if aid == "ALGO-SS3D" and not clues.get("no_roof_speaker"):
-            open_points.append("【3D 声场硬件待确认】需确认顶棚是否布置 2~4 颗物理天空喇叭(ROOF_HEIGHT)；若无则切换至 SS3D-2D 虚拟高度方案。")
+        if aid == "ALGO-SEAT-ZONE":
+            if clues.get("driver_only_headrest"):
+                mode_note = f"单区方案：{algo['degraded_mode_name']}"
+            elif clues.get("dual_zone_requested"):
+                algo_status = "MISSING_INFO"
+                add_missing(
+                    algo_req_id,
+                    algo_module,
+                    "副驾头枕喇叭及独立功放通道 (HEADREST_PASSENGER)",
+                    "缺关键输入",
+                    "若副驾未配独立通道头枕喇叭，本条内部需求无法实现主副驾双区隔离，只能降级为主驾单区。",
+                    "请确认副驾座椅是否同步配置 2 颗独立功放通道驱动的头枕喇叭（共占 4 路功放）。",
+                    algo_missing,
+                )
+            else:
+                algo_status = "MISSING_INFO"
+                add_missing(
+                    algo_req_id,
+                    algo_module,
+                    "头枕喇叭覆盖座椅范围（仅主驾 / 主副驾双区）",
+                    "需确认边界",
+                    "未明确头枕声区覆盖范围，影响算法通道拓扑与功放选型。",
+                    "请确认独立声区是仅支持主驾头枕，还是主副驾双区独立。",
+                    algo_missing,
+                )
 
-        if aid == "ALGO-SEAT-ZONE" and clues.get("dual_zone_requested"):
-            open_points.append("【双区声区硬件待确认】实现主副驾双区独立需副驾同样配置 2 颗独立通道头枕喇叭（共占 4 路功放），需确认副驾座椅选装配置。")
+        if aid == "ALGO-AUDIO-RESTORE":
+            algo_status = "MISSING_INFO"
+            add_missing(
+                algo_req_id,
+                algo_module,
+                "A柱独立高音单元配置与蓝牙编解码格式",
+                "需确认边界",
+                "缺独立高音(FRONT_TWEETER)会影响 12kHz 以上修复听感，且蓝牙编码格式影响标定参数。",
+                "请确认前排是否配独立高音单元，以及车机蓝牙支持的主流音频编解码协议（SBC/AAC/LDAC）。",
+                algo_missing,
+            )
 
         internal_reqs.append(
             {
-                "internal_req_id": f"{input_id}-INT-{seq:02d}",
-                "module": "软件算法 / Audio DSP",
+                "internal_req_id": algo_req_id,
+                "module": algo_module,
+                "readiness_status": algo_status,
                 "standard_requirement": f"集成并标定 {algo['standard_name']}（{mode_note}）",
                 "quantified_constraints": metric_desc,
                 "hardware_dependencies": (
@@ -252,6 +348,7 @@ def convert_offline(
                         else ""
                     )
                 ),
+                "missing_items": algo_missing,
                 "engineering_note": algo["upgrade_suggestion"],
                 "ontology_source": f"E-ALGO-{aid} ({hg.edges[f'E-ALGO-{aid}'].source})",
             }
@@ -260,17 +357,56 @@ def convert_offline(
 
         # 2) 自动展开隐含传感器 / 总线前置子需求（车企原文常漏写，靠本体超边自动补全）
         if algo.get("sensor_constraints"):
+            sensor_req_id = f"{input_id}-INT-{seq:02d}"
+            sensor_module = "整车传感与总线接口（隐含前置展开）"
+            sensor_missing: list[dict[str, str]] = []
+            sensor_status = "MISSING_INFO"
+
+            if aid == "ALGO-ACTIVENX-RNC":
+                if "accelerometers" not in clues:
+                    add_missing(
+                        sensor_req_id,
+                        sensor_module,
+                        "底盘加速度计数量、座舱误差麦数量及 A2B 回传延迟",
+                        "缺关键输入",
+                        "车企原需求完全未提及 RNC 必需传感器与 A2B 延迟，无法冻结电子电气与线束接口。",
+                        "请补充整车底盘三轴加速度计数量（满血>=4颗）、座舱误差麦数量（>=4颗）及 A2B 环路延迟（<=1.5ms）。",
+                        sensor_missing,
+                    )
+                else:
+                    add_missing(
+                        sensor_req_id,
+                        sensor_module,
+                        "座舱误差麦数量 (>=4颗) 与 A2B 环路延迟 (<=1.5ms)",
+                        "缺关键输入",
+                        "原文仅给出了加速度计数量，尚未提供座舱误差麦与 A2B 总线延迟基线。",
+                        "请补充座舱误差参考麦克风数量及 A2B 端到端音频回传延迟指标。",
+                        sensor_missing,
+                    )
+            elif aid == "ALGO-ESE-AVAS":
+                add_missing(
+                    sensor_req_id,
+                    sensor_module,
+                    "车外 AVAS 独立 ASIL-B 安全通道与 CAN-FD 车速信号周期",
+                    "需确认边界",
+                    "车外 AVAS 涉及法规与功能安全，需确认是否已预留独立安全功放通道且 CAN-FD 刷新 <=20ms。",
+                    "请确认功放侧是否具备独立 ASIL-B 车外 AVAS 安全通道，及油门/车速 CAN-FD 周期是否 <=20ms。",
+                    sensor_missing,
+                )
+
             sc_text = "；".join(
                 f"{s['param']} {s['op']} {s['value']}{s.get('unit','')}（{s['desc']}）"
                 for s in algo["sensor_constraints"]
             )
             internal_reqs.append(
                 {
-                    "internal_req_id": f"{input_id}-INT-{seq:02d}",
-                    "module": "整车传感与总线接口（隐含前置展开）",
+                    "internal_req_id": sensor_req_id,
+                    "module": sensor_module,
+                    "readiness_status": sensor_status if sensor_missing else "READY",
                     "standard_requirement": f"为 {algo['algo_id']} 提供配套传感器、总线延迟与安全通道支撑",
                     "quantified_constraints": sc_text,
                     "hardware_dependencies": "需与整车电子电气架构/线束团队在立项期冻结接口",
+                    "missing_items": sensor_missing,
                     "engineering_note": algo["degraded_explanation"],
                     "ontology_source": f"E-ALGO-{aid} -> 传感器与总线约束(sensor_requirements)",
                 }
@@ -279,31 +415,65 @@ def convert_offline(
 
     # 3) 自动追加系统级资源核算子需求（多算法叠加时尤为关键）
     if len(matched_algos) >= 2:
+        sys_req_id = f"{input_id}-INT-{seq:02d}"
+        sys_module = "系统资源与平台架构（跨算法核算）"
+        sys_missing: list[dict[str, str]] = []
         amp_note = (
             f"客户当前仅提供 {clues['amp_channels']} 路功放，需核算喇叭独立通道占用是否超限"
             if "amp_channels" in clues
             else "客户未提供功放独立通道数与 DSP 芯片型号，需补充硬件基线表以核验算力余量"
         )
         if "amp_channels" not in clues:
-            open_points.append("【平台基线缺失】车企未提供整车喇叭清单、功放独立通道数及 DSP 可用 MIPS/RAM，需索取完整硬件基线表。")
+            add_missing(
+                sys_req_id,
+                sys_module,
+                "整车喇叭清单、功放独立通道数及 DSP 可用算力/内存",
+                "缺关键输入",
+                f"本次叠加算法合计至少消耗 {total_mips} MIPS / {round(total_ram, 2)} MB，缺少硬件基线无法判断平台是否超载。",
+                "请提供整车扬声器清单（含无源分频说明）、功放独立通道数以及 DSP 可用 MIPS / RAM 上限。",
+                sys_missing,
+            )
+        else:
+            add_missing(
+                sys_req_id,
+                sys_module,
+                "DSP 芯片可用 MIPS/RAM 上限与喇叭通道分配表",
+                "缺关键输入",
+                f"已知 {clues['amp_channels']} 路功放，但缺少 DSP 算力上限与无源分频信息，无法验证 {total_mips} MIPS 是否超限。",
+                "请补充当前平台 DSP 可用 MIPS/RAM 预算及整车喇叭独立通道占用表。",
+                sys_missing,
+            )
+
         internal_reqs.append(
             {
-                "internal_req_id": f"{input_id}-INT-{seq:02d}",
-                "module": "系统资源与平台架构（跨算法核算）",
+                "internal_req_id": sys_req_id,
+                "module": sys_module,
+                "readiness_status": "MISSING_INFO" if sys_missing else "READY",
                 "standard_requirement": f"核算 {len(matched_algos)} 项叠加算法的总 DSP 算力、内存及功放独立通道余量",
                 "quantified_constraints": f"本次转换涉及算法合计需 DSP >= {total_mips} MIPS、RAM >= {round(total_ram, 2)} MB",
                 "hardware_dependencies": amp_note,
+                "missing_items": sys_missing,
                 "engineering_note": "多算法并发运行需在平台选型阶段预留 >=15% DSP 算力余量。",
                 "ontology_source": "多算法超边资源聚合核算 (KAG 规则层)",
             }
         )
+
+    readiness_summary = {
+        "total_internal_reqs": len(internal_reqs),
+        "ready": sum(1 for r in internal_reqs if r["readiness_status"] == "READY"),
+        "missing_info": sum(1 for r in internal_reqs if r["readiness_status"] == "MISSING_INFO"),
+        "conflict_gap": sum(1 for r in internal_reqs if r["readiness_status"] == "CONFLICT_GAP"),
+        "total_missing_items": len(missing_mappings),
+    }
 
     return {
         "input_id": input_id,
         "oem": oem,
         "raw_requirement": req_text,
         "matched_algo_ids": [a["algo_id"] for a in matched_algos],
+        "readiness_summary": readiness_summary,
         "internal_requirements": internal_reqs,
+        "missing_mappings": missing_mappings,
         "open_points": open_points,
     }
 
@@ -355,37 +525,62 @@ def render_markdown(items: list[dict[str, Any]], client: OpenAICompatClient) -> 
         if client.enabled
         else "离线确定性模式 (零 API / OG-RAG 超图 + 规则展开)"
     )
+    status_map = {
+        "READY": "🟢 可直接立项",
+        "MISSING_INFO": "🟡 缺信息待澄清",
+        "CONFLICT_GAP": "🔴 硬件冲突/需降级",
+    }
     lines = [
-        "# 车企新需求 → 内部标准需求 转换结果",
+        "# 车企新需求 → 内部标准需求转换与缺失项映射报告",
         "",
         f"> 运行模式：**{mode}**",
         "",
     ]
     for item in items:
         src_line = f"- **外部来源文件**：`{item['source_ref']}`" if item.get("source_ref") else ""
+        rs = item.get("readiness_summary", {})
+        sum_line = (
+            f"- **完备度统计**：共拆解 **{rs.get('total_internal_reqs', 0)}** 条内部需求"
+            f"（🟢 就绪 {rs.get('ready', 0)} / 🟡 缺信息 {rs.get('missing_info', 0)} / 🔴 冲突 {rs.get('conflict_gap', 0)}，"
+            f"共定位 **{rs.get('total_missing_items', 0)}** 项外部缺失输入）"
+        )
         lines.extend(
             [
                 f"## {item['input_id']}（{item['oem']}）",
                 *([src_line] if src_line else []),
                 f"- **车企原始新需求**：{item['raw_requirement']}",
                 f"- **OG-RAG 命中的内部算法本体**：`{', '.join(item['matched_algo_ids']) or '未命中'}`",
+                sum_line,
                 "",
-                "| 内部需求ID | 归属模块 | 转换后的内部标准需求 | 量化指标 / 资源约束 | 隐含硬件/喇叭前置要求 | 本体溯源 |",
-                "| :--- | :--- | :--- | :--- | :--- | :--- |",
+                "| 内部需求ID | 就绪状态 | 归属模块 | 转换后的内部标准需求 | 量化指标 / 资源约束 | 本条缺失输入 / 阻塞点 |",
+                "| :--- | :---: | :--- | :--- | :--- | :--- |",
             ]
         )
         for r in item["internal_requirements"]:
+            st = status_map.get(r.get("readiness_status", "READY"), "🟢 可直接立项")
+            m_txt = "；".join(
+                f"【{m['severity']}】{m['missing_field']}" for m in r.get("missing_items", [])
+            ) or "无缺失"
             lines.append(
-                f"| `{r['internal_req_id']}` | {r['module']} | {r['standard_requirement']} | {r['quantified_constraints']} | {r['hardware_dependencies']} | `{r['ontology_source']}` |"
+                f"| `{r['internal_req_id']}` | {st} | {r['module']} | {r['standard_requirement']} | {r['quantified_constraints']} | {m_txt} |"
             )
         lines.append("")
-        if item["open_points"]:
-            lines.append("- **自动识别的待向车企澄清项（Open Points，绝不瞎编）**：")
-            for op in item["open_points"]:
-                lines.append(f"  - {op}")
+        if item.get("missing_mappings"):
+            lines.extend(
+                [
+                    "### 缺失输入 → 对应内部需求追溯表（可直接发给车企澄清）",
+                    "",
+                    "| 受影响的内部需求ID | 对应内部模块 | 严重度 | 外部缺失项 | 工程影响 | 建议向车企澄清的话术 |",
+                    "| :--- | :--- | :---: | :--- | :--- | :--- |",
+                ]
+            )
+            for m in item["missing_mappings"]:
+                lines.append(
+                    f"| `{m['linked_internal_req_id']}` | {m['linked_module']} | **{m['severity']}** | {m['missing_field']} | {m['impact']} | {m['suggested_question']} |"
+                )
             lines.append("")
         if item.get("llm_refined"):
-            lines.extend(["- **大模型润色版内部需求**：", "", item["llm_refined"], ""])
+            lines.extend(["### 大模型润色版内部需求", "", item["llm_refined"], ""])
     return "\n".join(lines)
 
 
@@ -398,30 +593,35 @@ def write_csv(items: list[dict[str, Any]], path: Path) -> None:
                 "车企来源",
                 "车企原始需求",
                 "内部需求ID",
+                "就绪状态",
                 "归属模块",
                 "转换后的内部标准需求",
                 "量化指标与约束",
                 "隐含硬件与喇叭依赖",
-                "工程建议",
-                "待澄清项_OpenPoints",
+                "本条缺失项",
+                "建议发给车企的澄清话术",
                 "本体溯源",
             ]
         )
         for item in items:
-            op_str = " | ".join(item["open_points"])
             for r in item["internal_requirements"]:
+                m_fields = " | ".join(
+                    f"[{m['severity']}] {m['missing_field']}" for m in r.get("missing_items", [])
+                )
+                m_qs = " | ".join(m["suggested_question"] for m in r.get("missing_items", []))
                 w.writerow(
                     [
                         item["input_id"],
                         item["oem"],
                         item["raw_requirement"],
                         r["internal_req_id"],
+                        r.get("readiness_status", "READY"),
                         r["module"],
                         r["standard_requirement"],
                         r["quantified_constraints"],
                         r["hardware_dependencies"],
-                        r["engineering_note"],
-                        op_str,
+                        m_fields or "无缺失",
+                        m_qs,
                         r["ontology_source"],
                     ]
                 )

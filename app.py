@@ -96,19 +96,22 @@ def run_conversion_pipeline(
 
     md_text = render_markdown(outputs, client)
 
-    # 生成 UTF-8 BOM CSV 供前端一键下载
+    # 生成 UTF-8 BOM CSV 供前端一键下载（含逐条就绪状态与缺失项精确映射）
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(
         [
             "车企需求ID", "车企来源", "来源文件位置", "车企原始需求", "内部需求ID",
-            "归属模块", "转换后的内部标准需求", "量化指标与约束",
-            "隐含硬件与喇叭依赖", "工程建议", "待澄清项_OpenPoints", "本体溯源",
+            "就绪状态", "归属模块", "转换后的内部标准需求", "量化指标与约束",
+            "隐含硬件与喇叭依赖", "本条缺失项", "建议向车企澄清话术", "本体溯源",
         ]
     )
     for item in outputs:
-        op_str = " | ".join(item["open_points"])
         for r in item["internal_requirements"]:
+            m_fields = " | ".join(
+                f"[{m['severity']}] {m['missing_field']}" for m in r.get("missing_items", [])
+            )
+            m_qs = " | ".join(m["suggested_question"] for m in r.get("missing_items", []))
             w.writerow(
                 [
                     item["input_id"],
@@ -116,12 +119,13 @@ def run_conversion_pipeline(
                     item.get("source_ref", ""),
                     item["raw_requirement"],
                     r["internal_req_id"],
+                    r.get("readiness_status", "READY"),
                     r["module"],
                     r["standard_requirement"],
                     r["quantified_constraints"],
                     r["hardware_dependencies"],
-                    r["engineering_note"],
-                    op_str,
+                    m_fields or "无缺失",
+                    m_qs,
                     r["ontology_source"],
                 ]
             )
@@ -495,21 +499,60 @@ function esc(s) {
 
 function renderResults(data) {
   lastResult = data;
-  document.getElementById('runStatus').textContent = `✅ 完成！模式：${data.mode}，共转换 ${data.count} 条车企需求。`;
+  let totReqs = 0, totReady = 0, totMiss = 0, totConf = 0;
+  data.items.forEach(it => {
+    const s = it.readiness_summary || {};
+    totReqs += s.total_internal_reqs || 0;
+    totReady += s.ready || 0;
+    totMiss += s.missing_info || 0;
+    totConf += s.conflict_gap || 0;
+  });
+  document.getElementById('runStatus').textContent =
+    `✅ 完成！模式：${data.mode}，共处理 ${data.count} 条车企输入 → 拆解出 ${totReqs} 条内部需求（🟢就绪 ${totReady} / 🟡缺信息 ${totMiss} / 🔴硬件冲突 ${totConf}）。`;
   document.getElementById('exportBtns').style.display = 'flex';
+
+  const statusBadge = st => {
+    if (st === 'CONFLICT_GAP') return '<span class="tag" style="background:#fee2e2;color:#b91c1c;">🔴 硬件冲突/需降级</span>';
+    if (st === 'MISSING_INFO') return '<span class="tag tag-amber">🟡 缺信息待澄清</span>';
+    return '<span class="tag tag-green">🟢 可直接立项</span>';
+  };
+
   const html = data.items.map(item => {
     const algos = (item.matched_algo_ids || []).map(a => `<span class="tag tag-blue">${esc(a)}</span>`).join('') || '<span class="tag tag-amber">未命中已知算法</span>';
-    const rows = (item.internal_requirements || []).map(r => `
+    const rs = item.readiness_summary || {};
+    const rows = (item.internal_requirements || []).map(r => {
+      const mList = (r.missing_items || []).map(m =>
+        `<div style="margin-bottom:4px;"><span style="font-weight:600;color:${m.severity==='硬件冲突'?'#b91c1c':'#b45309'}">[${esc(m.severity)}]</span> ${esc(m.missing_field)}</div>`
+      ).join('') || '<span style="color:var(--success);font-size:12px;">✅ 输入完备</span>';
+      return `
       <tr>
         <td><code>${esc(r.internal_req_id)}</code></td>
+        <td>${statusBadge(r.readiness_status)}</td>
         <td>${esc(r.module)}</td>
-        <td><strong>${esc(r.standard_requirement)}</strong></td>
-        <td>${esc(r.quantified_constraints)}</td>
-        <td>${esc(r.hardware_dependencies)}</td>
-      </tr>`).join('');
-    const ops = (item.open_points || []).length
-      ? `<div class="open-box"><strong>⚠️ 自动识别的待向车企澄清项（Open Points，防幻觉）：</strong><ul>${item.open_points.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>`
-      : '';
+        <td><strong>${esc(r.standard_requirement)}</strong><div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(r.quantified_constraints)}</div></td>
+        <td>${mList}</td>
+      </tr>`;
+    }).join('');
+
+    const mm = item.missing_mappings || [];
+    const missingTable = mm.length ? `
+      <div class="open-box" style="margin-top:12px;">
+        <strong>🔍 外部缺失项 → 受影响内部需求精确映射（共 ${mm.length} 项，可直接发给车企澄清）：</strong>
+        <table style="margin-top:8px;background:#fff;">
+          <thead><tr><th>受影响的内部需求ID</th><th>严重度</th><th>缺失的外部信息</th><th>工程影响</th><th>建议向车企澄清的话术</th></tr></thead>
+          <tbody>
+            ${mm.map(m => `
+              <tr>
+                <td><code>${esc(m.linked_internal_req_id)}</code><div style="font-size:11px;color:var(--muted);">${esc(m.linked_module)}</div></td>
+                <td><span class="tag" style="background:${m.severity==='硬件冲突'?'#fee2e2':'#fef3c7'};color:${m.severity==='硬件冲突'?'#b91c1c':'#b45309'};">${esc(m.severity)}</span></td>
+                <td><strong>${esc(m.missing_field)}</strong></td>
+                <td>${esc(m.impact)}</td>
+                <td>${esc(m.suggested_question)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '';
+
     const llm = item.llm_refined
       ? `<div class="llm-box"><strong>✨ 大模型润色版内部需求：</strong>\n${esc(item.llm_refined)}</div>`
       : '';
@@ -521,9 +564,12 @@ function renderResults(data) {
           <div>${algos}</div>
         </div>
         ${src}
-        <div style="margin:8px 0;font-size:13px;background:#f1f5f9;padding:8px 10px;border-radius:6px;"><strong>车企原文：</strong>${esc(item.raw_requirement)}</div>
-        ${rows ? `<table><thead><tr><th>内部ID</th><th>归属模块</th><th>转换后的内部标准需求</th><th>量化与算力约束</th><th>隐含硬件/喇叭依赖</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:13px;color:var(--muted);">未匹配到内部算法条目，建议扩充本体词典。</div>'}
-        ${ops}
+        <div style="margin:8px 0;font-size:13px;background:#f1f5f9;padding:8px 10px;border-radius:6px;">
+          <strong>车企原文：</strong>${esc(item.raw_requirement)}
+          <div style="margin-top:4px;font-size:12px;color:var(--muted);">拆解统计：共 ${rs.total_internal_reqs || 0} 条内部需求（🟢就绪 ${rs.ready || 0} · 🟡缺信息 ${rs.missing_info || 0} · 🔴冲突 ${rs.conflict_gap || 0}）</div>
+        </div>
+        ${rows ? `<table><thead><tr><th>内部ID</th><th>就绪状态</th><th>归属模块</th><th>转换后的内部标准需求与约束</th><th>本条缺失项 / 阻塞点</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:13px;color:var(--muted);">未匹配到内部算法条目，建议扩充本体词典。</div>'}
+        ${missingTable}
         ${llm}
       </div>`;
   }).join('');
