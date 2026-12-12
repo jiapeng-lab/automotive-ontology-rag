@@ -1,0 +1,23 @@
+{
+  "project": "OEM-PLM-2027-EV",
+  "requirements": [
+    {
+      "req_id": "PLM-JSON-01",
+      "oem": "车企PLM导出",
+      "priority": "M",
+      "text": "要求实现全车 RNC 主动路噪消除 >=5dB，并同时搭载主副驾双区独立私密声区。"
+    },
+    {
+      "req_id": "PLM-JSON-02",
+      "oem": "车企PLM导出",
+      "priority": "M",
+      "text": "电动车需要配置运动加速模拟声浪以及符合法规的低速行人警示音 AVAS。"
+    },
+    {
+      "req_id": "PLM-JSON-03",
+      "oem": "车企PLM导出",
+      "priority": "O",
+      "text": "要求对蓝牙及流媒体压缩音源做实时音质修复和高频细节还原。"
+    }
+  ]
+}
