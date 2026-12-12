@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<REQ-IF xmlns="http://www.omg.org/spec/ReqIF/20110401/reqif.xsd">
+  <CORE-CONTENT>
+    <REQ-IF-CONTENT>
+      <SPEC-OBJECTS>
+        <SPEC-OBJECT IDENTIFIER="DOORS-OBJ-101">
+          <VALUES>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="REQIF-AUD-101"/>
+            <ATTRIBUTE-VALUE-STRING THE-VALUE="要求具备主动路噪抵消(RNC)功能压制30-300Hz路面轰鸣，同时支持主驾头枕独立导航播报。"/>
+          </VALUES>
+        </SPEC-OBJECT>
+      </SPEC-OBJECTS>
+    </REQ-IF-CONTENT>
+  </CORE-CONTENT>
+</REQ-IF>

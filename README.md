@@ -10,11 +10,13 @@
 
 ```text
 .
-├── audio_algo_adaptation_demo/      # 核心：音响算法适配度评估 + 新需求转换器（OG-RAG + 可选 LLM）
+├── audio_algo_adaptation_demo/      # 核心：音响算法适配度评估 + 多格式新需求转换器（OG-RAG + 可选 LLM）
 │   ├── input_oem_tables/            #   模拟车企 3 张输入表（喇叭清单 / 硬件传感 / 算法需求）
+│   ├── sample_multi_format_inputs/  #   4 种车企多格式样例（.xlsx 多Sheet合并单元格 / .docx / .reqif / .md）
+│   ├── input_loader.py              #   零依赖多格式解析器（.xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf/目录批量）
 │   ├── internal_algo_ontology.json  #   内部音响算法本体知识（标准名/别名/满血与降级拓扑/算力）
 │   ├── og_rag_adapted.py            #   严格对齐微软 OG-RAG 论文 Algorithm 1 & 2 的超图实现
-│   ├── convert_requirement.py       #   输入任意新需求 -> 内部标准需求 + 待澄清项（支持离线/DeepSeek/vLLM）
+│   ├── convert_requirement.py       #   输入任意文件/目录/文本 -> 内部标准需求 + 待澄清项（离线/DeepSeek/vLLM）
 │   ├── run_adaptation_check.py      #   三表联动适配度 + DSP 总算力与功放通道系统级核算
 │   ├── benchmark_chunk_vs_ograg.py  #   8 题快速 A/B 对比脚本
 │   ├── llm_client.py                #   零依赖 OpenAI 兼容客户端（适配 DeepSeek / 内网 Qwen / Ollama）
@@ -54,8 +56,10 @@ cd benchmark_dataset_eval
 python3 build_dataset.py
 python3 run_full_benchmark.py
 
-# 2. 输入任意车企新需求 -> 转换为内部标准工程需求（离线可直接跑；配置 .env 自动启用大模型）
+# 2. 输入任意多格式车企需求文件或整个目录 -> 转换为内部标准工程需求（支持 .xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf）
 cd ../audio_algo_adaptation_demo
+python3 convert_requirement.py --input sample_multi_format_inputs --offline --out-prefix multi_format_converted
+#    或直接输入一句新需求（配置 .env 自动启用 DeepSeek / 内网自部署模型）：
 python3 convert_requirement.py "希望高速粗糙路面胎噪明显降低，且主副驾听导航和看视频互不打扰"
 
 # 3. 如需接入 DeepSeek 或公司内网自部署 Qwen/DeepSeek (vLLM / Ollama)

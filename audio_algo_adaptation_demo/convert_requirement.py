@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import re
@@ -21,6 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from input_loader import load_requirements_from_path
 from llm_client import OpenAICompatClient
 from og_rag_adapted import OGRAGHypergraph, build_ontology_mapped_factual_blocks
 
@@ -159,8 +161,8 @@ def retrieve_algo_hyperedges_for_new_req(
                 aid = eid.replace("E-ALGO-", "", 1)
                 algo = algo_db[aid]
                 alias_hit = any(a.lower() in clause.lower() for a in algo["oem_aliases"])
-                sim_hit = hg.similarity(clause, algo["standard_name"] + " " + " ".join(algo["oem_aliases"])) >= 0.12
-                if alias_hit or sim_hit or e["newly_covered_nodes"] >= 2:
+                sim_hit = hg.similarity(clause, algo["standard_name"] + " " + " ".join(algo["oem_aliases"])) >= 0.14
+                if alias_hit or sim_hit:
                     if aid not in clause_algos:
                         clause_algos.append(aid)
                     if aid not in matched_algo_ids:
@@ -360,9 +362,11 @@ def render_markdown(items: list[dict[str, Any]], client: OpenAICompatClient) -> 
         "",
     ]
     for item in items:
+        src_line = f"- **外部来源文件**：`{item['source_ref']}`" if item.get("source_ref") else ""
         lines.extend(
             [
                 f"## {item['input_id']}（{item['oem']}）",
+                *([src_line] if src_line else []),
                 f"- **车企原始新需求**：{item['raw_requirement']}",
                 f"- **OG-RAG 命中的内部算法本体**：`{', '.join(item['matched_algo_ids']) or '未命中'}`",
                 "",
@@ -424,20 +428,54 @@ def write_csv(items: list[dict[str, Any]], path: Path) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="车企多格式新需求 -> 内部标准工程需求转换器（支持 .xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf 或目录）"
+    )
+    parser.add_argument(
+        "text",
+        nargs="*",
+        help="可选：直接输入一句车企新需求文本（若未指定 --input）",
+    )
+    parser.add_argument(
+        "--input",
+        "-i",
+        type=str,
+        default=None,
+        help="输入车企需求文件或整个目录（支持 .xlsx / .docx / .csv / .reqif / .md / .txt / .json / .pdf）",
+    )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="强制使用零 API 离线确定性模式（不调用外部大模型）",
+    )
+    parser.add_argument(
+        "--out-prefix",
+        type=str,
+        default="converted_internal_requirements",
+        help="输出文件名前缀（默认 converted_internal_requirements）",
+    )
+    args = parser.parse_args()
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     client = OpenAICompatClient(BASE_DIR)
+    if args.offline:
+        client.api_key = ""
+
     blocks = build_ontology_mapped_factual_blocks()
     hg = OGRAGHypergraph(blocks)
     algos_list = json.loads((BASE_DIR / "internal_algo_ontology.json").read_text(encoding="utf-8"))
     algo_db = {a["algo_id"]: a for a in algos_list}
 
-    if len(sys.argv) > 1:
-        custom_text = " ".join(sys.argv[1:]).strip()
-        inputs = [{"input_id": "CUSTOM-01", "oem": "自定义输入", "text": custom_text}]
+    if args.input:
+        inputs = load_requirements_from_path(args.input)
+        print(f"已从多格式输入 [{args.input}] 解析出 {len(inputs)} 条车企需求。")
+    elif args.text:
+        custom_text = " ".join(args.text).strip()
+        inputs = [{"input_id": "CUSTOM-01", "oem": "自定义输入", "text": custom_text, "source_ref": "CLI"}]
     else:
         inputs = DEFAULT_NEW_OEM_REQUIREMENTS
 
-    mode_str = f"LLM 增强 ({client.model} @ {client.base_url})" if client.enabled else "离线确定性模式（未检测到 API Key）"
+    mode_str = f"LLM 增强 ({client.model} @ {client.base_url})" if client.enabled else "离线确定性模式（未调用外部 API）"
     print(f"当前运行模式: {mode_str}")
 
     outputs: list[dict[str, Any]] = []
@@ -447,6 +485,8 @@ def main() -> None:
             inp["text"], clauses, hg, algo_db, llm_extracted
         )
         converted = convert_offline(inp["input_id"], inp["oem"], inp["text"], matched_algos, hg, clues)
+        if inp.get("source_ref"):
+            converted["source_ref"] = inp["source_ref"]
         converted["retrieval_traces"] = traces
         if llm_extracted:
             converted["llm_extracted_entities"] = llm_extracted
@@ -455,15 +495,16 @@ def main() -> None:
             converted["llm_refined"] = llm_out
         outputs.append(converted)
 
-    md_path = OUT_DIR / "converted_internal_requirements.md"
-    csv_path = OUT_DIR / "converted_internal_requirements.csv"
+    md_path = OUT_DIR / f"{args.out_prefix}.md"
+    csv_path = OUT_DIR / f"{args.out_prefix}.csv"
     md_path.write_text(render_markdown(outputs, client), encoding="utf-8")
     write_csv(outputs, csv_path)
 
     print(f"转换完成！共处理 {len(outputs)} 条新需求：")
     for item in outputs:
+        src = f" [{item['source_ref']}]" if item.get("source_ref") else ""
         print(
-            f"  - {item['input_id']} -> 命中 {item['matched_algo_ids']} "
+            f"  - {item['input_id']}{src} -> 命中 {item['matched_algo_ids']} "
             f"-> 拆解出 {len(item['internal_requirements'])} 条内部标准需求 + {len(item['open_points'])} 条待澄清项"
         )
     print(f"输出文件:\n  - {md_path}\n  - {csv_path}")
