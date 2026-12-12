@@ -351,9 +351,29 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <!-- TAB 3: 本体超图浏览 -->
   <div id="tab-ontology" class="tab-panel">
     <div class="card">
-      <h2>内部算法本体与 OG-RAG 展平超图（零数据库，纯本地 JSON）</h2>
+      <h2>什么是超图（OG-RAG 核心）？一看就懂</h2>
+      <div style="font-size:13px;color:#334155;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:14px;">
+        <strong>普通图谱</strong>的一条边只能连 <strong>2 个点</strong>，容易把复杂规则拆碎；而微软 OG-RAG 的<strong>超图（Hypergraph）</strong>里：
+        <span class="tag tag-blue">超边 (Hyperedge)</span> 就是一个<strong>“打包袋”</strong>（比如一条完整算法规则，或一颗喇叭的完整规格），把属于同一件事的所有
+        <span class="tag tag-green">超节点 (Hypernode = 属性:值)</span> 一次性圈在一起。查到袋子里任意 1~2 个关键词，就把<strong>整个袋子完整捞出来</strong>，所以绝不会漏条件！
+      </div>
+
+      <h2 style="margin-top:6px;">
+        <span>交互式超图关系视图（点击左侧算法，高亮它圈住的喇叭/传感超节点与车型现状）</span>
+      </h2>
+      <div style="display:grid;grid-template-columns:250px 1fr;gap:14px;align-items:start;">
+        <div id="algoPicker" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="border:1px solid var(--border);border-radius:10px;background:#fcfdff;padding:12px;overflow-x:auto;">
+          <svg id="hypergraphSvg" viewBox="0 0 760 360" style="width:100%;height:auto;min-width:560px;display:block;"></svg>
+          <div id="hgExplain" style="font-size:13px;color:#334155;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>内部算法 & 车型硬件超边明细（人话卡片 + 论文原始字典）</h2>
       <div id="ontoStats" class="status-line" style="margin-bottom:12px;"></div>
-      <input type="text" id="ontoSearch" placeholder="输入关键词过滤算法或超边（如 RNC、头枕、MIPS、A2B、SPK-01）..." oninput="renderOntology()" style="margin-bottom:12px;" />
+      <input type="text" id="ontoSearch" placeholder="输入关键词过滤算法、喇叭或硬件超边（如 RNC、头枕、MIPS、A2B、SPK-01）..." oninput="renderOntology()" style="margin-bottom:12px;" />
       <div id="ontoList"></div>
     </div>
   </div>
@@ -525,23 +545,159 @@ async function copyMarkdown() {
   alert('已复制 Markdown 格式评审报告到剪贴板！');
 }
 
+let selectedAlgoId = null;
+
+function drawHypergraphSvg(algoId) {
+  if (!ontologyData) return;
+  selectedAlgoId = algoId;
+  const algo = ontologyData.algorithms.find(a => a.algo_id === algoId) || ontologyData.algorithms[0];
+  if (!algo) return;
+
+  // 高亮左侧选择按钮
+  document.querySelectorAll('.algo-pick-btn').forEach(b => {
+    const active = b.dataset.id === algo.algo_id;
+    b.style.background = active ? '#eff6ff' : '#fff';
+    b.style.borderColor = active ? '#2563eb' : '#e2e8f0';
+    b.style.color = active ? '#1d4ed8' : '#1b2430';
+  });
+
+  // 统计当前示例车型 EV-SUV-X 已有的喇叭角色与硬件数值
+  const spkMap = {};
+  const hwMap = {};
+  ontologyData.hyperedges.forEach(e => {
+    const fd = e.fact_dict;
+    if (e.edge_id.startsWith('E-SPK-')) {
+      const roleKey = Object.keys(fd).find(k => k.includes('role'));
+      const locKey = Object.keys(fd).find(k => k.includes('location'));
+      const f0Key = Object.keys(fd).find(k => k.includes('low_freq_f0'));
+      if (roleKey) spkMap[fd[roleKey]] = { eid: e.edge_id, loc: fd[locKey] || '', f0: fd[f0Key] || '' };
+    } else if (e.edge_id.startsWith('E-HW-')) {
+      const pKey = Object.keys(fd).find(k => k.includes('parameter'));
+      const vKey = Object.keys(fd).find(k => k.includes('value'));
+      if (pKey) hwMap[fd[pKey]] = { eid: e.edge_id, val: fd[vKey] || '' };
+    }
+  });
+
+  // 构造中间的超节点列表（资源预算 + 满血喇叭角色 + 传感器约束）
+  const nodes = [
+    { label: `DSP算力: ${algo.dsp_mips} MIPS / ${algo.dsp_ram_mb} MB`, ok: true, right: 'E-HW-HW-03 (450 MIPS)' },
+    ...algo.required_speakers_full.map(role => {
+      const found = spkMap[role];
+      return {
+        label: `喇叭角色: ${role}`,
+        ok: Boolean(found),
+        right: found ? `${found.eid} (${found.loc} ${found.f0})` : '❌ 当前车型缺失该喇叭'
+      };
+    }),
+    ...(algo.sensor_constraints || []).map(sc => {
+      const h = hwMap[sc.param];
+      const numVal = h ? parseFloat(h.val) : NaN;
+      const ok = h && !isNaN(numVal) && (sc.op === '>=' ? numVal >= sc.value : numVal <= sc.value);
+      return {
+        label: `传感/总线: ${sc.param} ${sc.op} ${sc.value}${sc.unit || ''}`,
+        ok,
+        right: h ? `${h.eid} (当前=${h.val})` : '❌ 车型未配置'
+      };
+    })
+  ];
+
+  const rowH = 38;
+  const svgH = Math.max(260, 72 + nodes.length * rowH);
+  const svg = document.getElementById('hypergraphSvg');
+  svg.setAttribute('viewBox', `0 0 760 ${svgH}`);
+
+  let parts = [];
+  // 背景三列标题
+  parts.push(`<text x="105" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">① 算法超边（打包袋）</text>`);
+  parts.push(`<text x="380" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">② 圈住的核心超节点 (s⊕a = v)</text>`);
+  parts.push(`<text x="645" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">③ 命中的车型硬件超边</text>`);
+
+  // 大超边外框（把算法+所有超节点视觉上“打包”成一个超边！）
+  const boxH = Math.max(120, nodes.length * rowH + 18);
+  parts.push(`<rect x="14" y="38" width="510" height="${boxH}" rx="16" fill="#eff6ff" fill-opacity="0.48" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6,4"/>`);
+
+  // 左侧算法主块
+  const leftY = 38 + boxH / 2 - 44;
+  parts.push(`<rect x="26" y="${leftY}" width="168" height="88" rx="12" fill="#2563eb"/>`);
+  parts.push(`<text x="110" y="${leftY + 30}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${esc(algo.algo_id)}</text>`);
+  const shortName = algo.standard_name.split('（')[0].slice(0, 18);
+  parts.push(`<text x="110" y="${leftY + 52}" text-anchor="middle" font-size="11" fill="#dbeafe">${esc(shortName)}</text>`);
+  parts.push(`<text x="110" y="${leftY + 72}" text-anchor="middle" font-size="10" fill="#bfdbfe">最低 ${algo.min_independent_amp_channels} 路功放</text>`);
+
+  // 中间超节点 + 右侧车型超边 + 连线
+  nodes.forEach((n, idx) => {
+    const cy = 66 + idx * rowH;
+    const fill = n.ok ? '#ecfdf5' : '#fef2f2';
+    const stroke = n.ok ? '#34d399' : '#f87171';
+    const txtColor = n.ok ? '#065f46' : '#991b1b';
+
+    // 左 -> 中连线
+    parts.push(`<path d="M 194 ${leftY + 44} C 222 ${leftY + 44}, 222 ${cy}, 248 ${cy}" fill="none" stroke="#60a5fa" stroke-width="1.6"/>`);
+    // 中间超节点胶囊
+    parts.push(`<rect x="248" y="${cy - 14}" width="264" height="28" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`);
+    parts.push(`<text x="260" y="${cy + 4}" font-size="11.5" font-weight="600" fill="${txtColor}">${esc(n.label.slice(0, 34))}</text>`);
+    // 中 -> 右连线
+    parts.push(`<line x1="512" y1="${cy}" x2="546" y2="${cy}" stroke="${n.ok ? '#10b981' : '#ef4444'}" stroke-width="1.5" stroke-dasharray="${n.ok ? '' : '4,3'}"/>`);
+    // 右侧车型超边节点
+    parts.push(`<rect x="546" y="${cy - 14}" width="202" height="28" rx="8" fill="${n.ok ? '#f0fdf4' : '#fff1f2'}" stroke="${stroke}" stroke-width="1"/>`);
+    parts.push(`<text x="556" y="${cy + 4}" font-size="11" fill="${txtColor}">${esc(n.right.slice(0, 26))}</text>`);
+  });
+
+  svg.innerHTML = parts.join('');
+  const missCount = nodes.filter(n => !n.ok).length;
+  document.getElementById('hgExplain').innerHTML =
+    `<strong>怎么看这张图：</strong>虚线蓝框就是一条完整的 <strong>OG-RAG 超边（<code>E-ALGO-${esc(algo.algo_id)}</code>）</strong>，它把算法名、DSP算力、必备喇叭和传感器约束打包在一起。` +
+    (missCount === 0
+      ? ` 当前示例车型对所有绿色超节点 <strong style="color:var(--success)">100% 满足</strong>。`
+      : ` 当前示例车型存在 <strong style="color:var(--danger)">${missCount} 个红色缺口节点</strong> → 自动触发降级模式：<strong>${esc(algo.degraded_mode_name)}</strong>。`);
+}
+
 function renderOntology() {
   if (!ontologyData) return;
+  // 渲染左侧交互式算法选择按钮
+  const picker = document.getElementById('algoPicker');
+  if (picker && !picker.innerHTML) {
+    picker.innerHTML = ontologyData.algorithms.map(a => `
+      <button class="algo-pick-btn" data-id="${esc(a.algo_id)}" onclick="drawHypergraphSvg('${esc(a.algo_id)}')"
+        style="text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;transition:all .15s;">
+        <div style="font-weight:700;font-size:13px;">${esc(a.algo_id)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(a.standard_name)}</div>
+        <div style="font-size:11px;color:#2563eb;margin-top:4px;">${a.dsp_mips} MIPS · ${a.dsp_ram_mb} MB · ${a.required_speakers_full.length}类喇叭</div>
+      </button>
+    `).join('');
+    drawHypergraphSvg(ontologyData.algorithms[0].algo_id);
+  }
+
   const q = (document.getElementById('ontoSearch').value || '').trim().toLowerCase();
   const filtered = ontologyData.hyperedges.filter(e =>
     !q || e.edge_id.toLowerCase().includes(q) || JSON.stringify(e.fact_dict).toLowerCase().includes(q)
   );
   document.getElementById('ontoStats').textContent =
-    `当前内存超图共加载 ${ontologyData.algo_count} 个核心算法、${ontologyData.edge_count} 条完整超边 (|E|)、${ontologyData.node_count} 个唯一超节点 (|N|) —— 当前匹配显示 ${filtered.length} 条。`;
-  document.getElementById('ontoList').innerHTML = filtered.map(e => `
-    <details style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff;">
-      <summary style="cursor:pointer;font-weight:600;font-size:14px;">
-        <span class="tag tag-blue">${esc(e.edge_id)}</span>
-        <span style="color:var(--muted);font-weight:400;font-size:12px;">${esc(e.source)} · ${e.node_count} 个展平超节点</span>
-      </summary>
-      <pre class="code" style="margin-top:10px;">${esc(JSON.stringify(e.fact_dict, null, 2))}</pre>
-    </details>
-  `).join('');
+    `当前内存超图共加载 ${ontologyData.algo_count} 个核心算法、${ontologyData.edge_count} 条完整超边 (|E|)、${ontologyData.node_count} 个唯一超节点 (|N|) —— 当前显示 ${filtered.length} 条。`;
+
+  document.getElementById('ontoList').innerHTML = filtered.map(e => {
+    const isAlgo = e.edge_id.startsWith('E-ALGO-');
+    const isSpk = e.edge_id.startsWith('E-SPK-');
+    const badge = isAlgo ? '<span class="tag tag-blue">算法超边</span>' : (isSpk ? '<span class="tag tag-green">喇叭超边</span>' : '<span class="tag tag-amber">硬件/传感超边</span>');
+    // 把长路径 key 简化为最后一级可读属性名，展示成干净表格
+    const rows = Object.entries(e.fact_dict).map(([k, v]) => {
+      const shortKey = k.split(' -> ').pop();
+      return `<tr><td style="width:220px;font-weight:600;color:#334155;">${esc(shortKey)}</td><td>${esc(v)}</td></tr>`;
+    }).join('');
+    return `
+      <details style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff;">
+        <summary style="cursor:pointer;font-weight:600;font-size:14px;">
+          ${badge}<code>${esc(e.edge_id)}</code>
+          <span style="color:var(--muted);font-weight:400;font-size:12px;margin-left:6px;">${esc(e.source)} · 包含 ${e.node_count} 个超节点</span>
+        </summary>
+        <table style="margin-top:10px;"><tbody>${rows}</tbody></table>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-size:12px;color:var(--muted);">查看 OG-RAG 论文原版展平路径字典 (s ⊕ a -> v)</summary>
+          <pre class="code" style="margin-top:6px;">${esc(JSON.stringify(e.fact_dict, null, 2))}</pre>
+        </details>
+      </details>
+    `;
+  }).join('');
 }
 
 // 初始化拖拽与后台数据加载
