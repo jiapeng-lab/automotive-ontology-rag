@@ -1,0 +1,128 @@
+[
+  {
+    "req_id": "OEM-A-REQ-001",
+    "oem": "OEM-德系豪华A",
+    "project": "2027 旗舰纯电平台 SOR",
+    "priority": "M",
+    "raw_text": "外置 Class-D 功放需支持至少 8 声道输出，单声道在 14.4V/4Ω 负载下额定功率 >=45W，1kHz/1W 下 THD+N <=0.01%，A计权信噪比 >=100dB。",
+    "source_ref": {"document": "OEM_A_Audio_SOR_Demo.xlsx", "version": "v2.0", "location": "Sheet:Audio / Row 12"},
+    "constraints": [
+      {"metric_name": "channels", "operator": ">=", "value": 8, "unit": "ch", "condition": "4 Ohm 负载"},
+      {"metric_name": "power_per_channel", "operator": ">=", "value": 45, "unit": "W", "condition": "14.4V, 4 Ohm"},
+      {"metric_name": "thd_plus_n", "operator": "<=", "value": 0.01, "unit": "%", "condition": "1kHz, 1W, 4 Ohm"},
+      {"metric_name": "snr", "operator": ">=", "value": 100, "unit": "dB", "condition": "A-weighted"}
+    ]
+  },
+  {
+    "req_id": "OEM-A-REQ-002",
+    "oem": "OEM-德系豪华A",
+    "project": "2027 旗舰纯电平台 SOR",
+    "priority": "M",
+    "raw_text": "面向顶级音响选装包，外置功放需支持 12 声道、单声道功率 >=60W (4Ω)，且信噪比 >=100dB。",
+    "source_ref": {"document": "OEM_A_Audio_SOR_Demo.xlsx", "version": "v2.0", "location": "Sheet:Audio / Row 15"},
+    "constraints": [
+      {"metric_name": "channels", "operator": ">=", "value": 12, "unit": "ch", "condition": "4 Ohm 负载"},
+      {"metric_name": "power_per_channel", "operator": ">=", "value": 60, "unit": "W", "condition": "14.4V, 4 Ohm"},
+      {"metric_name": "snr", "operator": ">=", "value": 100, "unit": "dB", "condition": "A-weighted"}
+    ]
+  },
+  {
+    "req_id": "OEM-A-REQ-003",
+    "oem": "OEM-德系豪华A",
+    "project": "2027 旗舰纯电平台 SOR",
+    "priority": "M",
+    "raw_text": "需满足 LV 124 严苛启停电压跌落要求：常态 9V~16V Class A，启停瞬间压降跌至 3.2V 时模块不得重启且能安全恢复。",
+    "source_ref": {"document": "OEM_A_Electrical_SOR_Demo.pdf", "version": "v2.0", "location": "Sec 2.2 Voltage Sag"},
+    "constraints": [
+      {"metric_name": "operating_voltage", "operator": "range", "value": [9.0, 16.0], "unit": "V", "condition": "Class A", "standard_ref": "LV 124"},
+      {"metric_name": "cranking_min_voltage", "operator": "<=", "value": 3.2, "unit": "V", "condition": "LV 124 Start-Stop 严苛压降", "standard_ref": "LV 124"}
+    ]
+  },
+  {
+    "req_id": "OEM-B-REQ-004",
+    "oem": "OEM-新势力B",
+    "project": "SUV-X 智能座舱 RFQ",
+    "priority": "M",
+    "raw_text": "要求具备“静谧座舱降噪 / 路噪主动抵消”功能，粗糙沥青路面 30-300Hz 频段降噪量 >=5dB，算法环路延迟 <=2.0ms。",
+    "source_ref": {"document": "OEM_B_Cockpit_RFQ_Demo.docx", "version": "v1.3", "location": "Sec 4.3 NVH Audio"},
+    "constraints": [
+      {"metric_name": "rnc_noise_reduction", "operator": ">=", "value": 5.0, "unit": "dB", "condition": "30Hz-300Hz 粗糙路面"},
+      {"metric_name": "dsp_loop_latency", "operator": "<=", "value": 2.0, "unit": "ms", "condition": "端到端控制环路"}
+    ]
+  },
+  {
+    "req_id": "OEM-B-REQ-005",
+    "oem": "OEM-新势力B",
+    "project": "SUV-X 智能座舱 RFQ",
+    "priority": "M",
+    "raw_text": "低速行人提示音(AVAS)与碰撞预警 Chime 音频链路需达到 ISO 26262 ASIL B 功能安全等级，并支持扬声器开路/短路诊断上报。",
+    "source_ref": {"document": "OEM_B_Cockpit_RFQ_Demo.docx", "version": "v1.3", "location": "Sec 6.1 Safety Audio"},
+    "constraints": [
+      {"metric_name": "asil_level", "operator": "enum", "value": "ASIL B", "unit": null, "condition": "AVAS与安全提示音通路", "standard_ref": "ISO 26262"},
+      {"metric_name": "load_diagnostics", "operator": "boolean", "value": true, "unit": null, "condition": "通过车内总线实时上报故障"}
+    ]
+  },
+  {
+    "req_id": "OEM-B-REQ-006",
+    "oem": "OEM-新势力B",
+    "project": "SUV-X 智能座舱 RFQ",
+    "priority": "M",
+    "raw_text": "旗舰中控屏需通过 HDR10+ 认证，峰值亮度 >=1000 nits，并具备触觉反馈功能。",
+    "source_ref": {"document": "OEM_B_Display_RFQ_Demo.xlsx", "version": "v1.3", "location": "Sheet:HMI / Row 8"},
+    "constraints": [
+      {"metric_name": "hdr_certification", "operator": "enum", "value": "HDR10+", "unit": null, "condition": "车规量产认证"},
+      {"metric_name": "peak_brightness", "operator": ">=", "value": 1000, "unit": "nits", "condition": "局域调光峰值"},
+      {"metric_name": "solenoid_haptics", "operator": "boolean", "value": true, "unit": null, "condition": "主驾盲操触觉反馈"}
+    ]
+  },
+  {
+    "req_id": "OEM-B-REQ-007",
+    "oem": "OEM-新势力B",
+    "project": "SUV-X 智能座舱 RFQ",
+    "priority": "O",
+    "raw_text": "AR-HUD 需支持至少 14° 水平视场角与 4.5° 垂直视场角，适配无楔形膜前风挡，且戴偏光太阳镜时清晰可见。",
+    "source_ref": {"document": "OEM_B_Display_RFQ_Demo.xlsx", "version": "v1.3", "location": "Sheet:HUD / Row 3"},
+    "constraints": [
+      {"metric_name": "fov_horizontal", "operator": ">=", "value": 14.0, "unit": "deg", "condition": "无楔形膜风挡"},
+      {"metric_name": "fov_vertical", "operator": ">=", "value": 4.5, "unit": "deg", "condition": "无楔形膜风挡"},
+      {"metric_name": "polarized_sunglasses_visible", "operator": "boolean", "value": true, "unit": null, "condition": "强光+偏光太阳镜"}
+    ]
+  },
+  {
+    "req_id": "OEM-C-REQ-008",
+    "oem": "OEM-合资C",
+    "project": "B级轿车中期改款 SOR",
+    "priority": "M",
+    "raw_text": "功放布置于后备箱密闭备胎槽旁，要求连续工作温度范围满足 -40°C 至 +105°C（依据 ISO 16750-4）。",
+    "source_ref": {"document": "OEM_C_Env_SOR_Demo.pdf", "version": "v1.0", "location": "Sec 3.2 Thermal"},
+    "constraints": [
+      {"metric_name": "operating_temp", "operator": "range", "value": [-40, 105], "unit": "C", "condition": "后备箱密闭安装位", "standard_ref": "ISO 16750-4"}
+    ]
+  },
+  {
+    "req_id": "OEM-C-REQ-009",
+    "oem": "OEM-合资C",
+    "project": "B级轿车中期改款 SOR",
+    "priority": "M",
+    "raw_text": "车内控制通信采用 CAN-FD（数据段 5Mbps），需支持 ISO 14229 UDS 诊断及 HSM/SecOC 报文认证。",
+    "source_ref": {"document": "OEM_C_Network_SOR_Demo.pdf", "version": "v1.0", "location": "Sec 5.1 CAN-FD"},
+    "constraints": [
+      {"metric_name": "canfd_data_rate", "operator": ">=", "value": 5.0, "unit": "Mbps", "condition": "CAN-FD 数据段", "standard_ref": "ISO 11898-2"},
+      {"metric_name": "uds_diagnostics", "operator": "boolean", "value": true, "unit": null, "condition": "ISO 14229", "standard_ref": "ISO 14229"},
+      {"metric_name": "secoc_hsm", "operator": "boolean", "value": true, "unit": null, "condition": "安全启动 + SecOC"}
+    ]
+  },
+  {
+    "req_id": "OEM-C-REQ-010",
+    "oem": "OEM-合资C",
+    "project": "B级轿车中期改款 SOR",
+    "priority": "O",
+    "raw_text": "座舱域控需支持软件 12 个月内快速迭代，硬件具备模块化升级能力，并提前完成蓝牙/Wi-Fi 预认证以缩短出海周期。",
+    "source_ref": {"document": "OEM_C_CDC_SOR_Demo.pdf", "version": "v1.0", "location": "Sec 1.4 Lifecycle"},
+    "constraints": [
+      {"metric_name": "sw_upgrade_cycle", "operator": "<=", "value": 12, "unit": "months", "condition": "量产后持续迭代"},
+      {"metric_name": "hw_sip_upgrade", "operator": "boolean", "value": true, "unit": null, "condition": "不改主架构实现硬件升级"},
+      {"metric_name": "bt_wifi_precertified", "operator": "boolean", "value": true, "unit": null, "condition": "全球主要市场型式预认证"}
+    ]
+  }
+]

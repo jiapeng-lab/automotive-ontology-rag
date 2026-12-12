@@ -1,0 +1,30 @@
+# === 严禁提交密钥与环境配置 ===
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*secret*.json
+*credentials*.json
+
+# === Python 与系统缓存 ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# === 第三方大体积 PDF 文献（保留本地，Git 内通过 README 索引与 scripts/download_papers.py 一键复现）===
+# 如需连同 PDF 一起上传，注释掉下面两行即可
+papers/*.pdf
+real_requirements_refs/*.pdf
+
+# === 未来放入的真实公司/车企敏感 Excel 建议统一放 private_data/ 目录，默认永不上传 ===
+private_data/

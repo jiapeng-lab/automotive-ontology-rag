@@ -1,0 +1,340 @@
+{
+  "stats": {
+    "total_hyperedges_E": 22,
+    "total_unique_hypernodes_N": 156
+  },
+  "hyperedges": [
+    {
+      "edge_id": "E-SPK-SPK-01",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-01)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-01",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "前门左/右下部",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "FRONT_WOOFER",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "低音扬声器(6.5寸)",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "2 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "50 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "45 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立功放驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "2 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "负责前排中低频与路噪抵消主力发声"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-02",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-02)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-02",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "前门左/右中上部",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "FRONT_MID",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "中音扬声器(3.5寸)",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "2 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "25 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "180 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立功放驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "2 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "与高音通过分频或独立通道配合"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-03",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-03)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-03",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "前A柱左/右",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "FRONT_TWEETER",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "高音扬声器(1寸丝膜)",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "2 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "20 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "2500 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "与前中音无源分频共用通道",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "0 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "通过电容无源分频并接至前中音通道"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-04",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-04)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-04",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "仪表台正中",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "CENTER",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "中置全频扬声器(3.5寸)",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "1 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "30 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "150 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立功放驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "1 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "人声结像与环绕声场定位核心"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-05",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-05)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-05",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "后门左/右",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "REAR_COAX",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "后门同轴/两分频扬声器",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "2 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "40 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "55 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立功放驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "2 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "后排主声场"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-06",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-06)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-06",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "D柱左/右",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "SURROUND_REAR",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "后环绕扬声器(3寸)",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "2 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "20 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "200 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立功放驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "2 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "用于环绕声场包围感"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-07",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-07)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-07",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "主驾头枕左/右",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "HEADREST_DRIVER",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "主驾头枕扬声器(1.5寸)",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "2 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "10 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "250 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立功放驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "2 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "仅主驾配置头枕喇叭；副驾未配置"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-08",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-08)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-08",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "后备箱右侧",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "SUBWOOFER",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "双音圈超重低音(8寸)",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "1 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "2 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "120 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "35 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立功放桥接驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "1 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "下潜至35Hz，适合极低频路噪与声浪渲染"
+      }
+    },
+    {
+      "edge_id": "E-SPK-SPK-09",
+      "source": "01_车企车型喇叭清单_SpeakerList.csv (SPK-09)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 编号(speaker_id)": "SPK-09",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 安装位置(location)": "车外前保险杠",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 声学角色(role)": "EXT_AVAS_SPEAKER",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 喇叭类型(speaker_type)": "车外防水提示音扬声器",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 数量(quantity)": "1 颗",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 阻抗(impedance)": "4 Ohm",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 额定功率(rated_power)": "15 W",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 频响下潜下限(low_freq_f0)": "300 Hz",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 驱动方式(drive_mode)": "独立安全通道驱动",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 占用独立功放通道(occupied_amp_channels)": "1 路",
+        "车型声学配置(VehicleProgram) -> 扬声器喇叭(has_speaker) -> 喇叭单元(SpeakerUnit) -> 工程备注(note)": "用于低速行人警示音(AVAS)"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-01",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-01)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 功放硬件(HardwareItem) -> 参数项(parameter)": "amp_independent_channels",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 功放硬件(HardwareItem) -> 配置数值(value)": "12 ch",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 功放硬件(HardwareItem) -> 硬件说明(description)": "外置功放标称提供 12 路独立 Class-D 输出通道（注：不含外部独立 AVAS 安全功放小板）"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-02",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-02)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 功放硬件(HardwareItem) -> 参数项(parameter)": "external_avas_safety_channel",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 功放硬件(HardwareItem) -> 配置数值(value)": "1 ch",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 功放硬件(HardwareItem) -> 硬件说明(description)": "具备 1 路独立 ASIL-B 级车外 AVAS 专用功放输出"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-03",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-03)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> DSP算力(HardwareItem) -> 参数项(parameter)": "dsp_available_mips",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> DSP算力(HardwareItem) -> 配置数值(value)": "450 MIPS",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> DSP算力(HardwareItem) -> 硬件说明(description)": "DSP 芯片开放给音响算法的可用算力上限"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-04",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-04)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> DSP内存(HardwareItem) -> 参数项(parameter)": "dsp_available_ram_mb",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> DSP内存(HardwareItem) -> 配置数值(value)": "3.5 MB",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> DSP内存(HardwareItem) -> 硬件说明(description)": "DSP 芯片开放给音响算法的可用片上内存上限"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-05",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-05)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 音频总线(HardwareItem) -> 参数项(parameter)": "a2b_loop_latency_ms",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 音频总线(HardwareItem) -> 配置数值(value)": "1.2 ms",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 音频总线(HardwareItem) -> 硬件说明(description)": "A2B 数字音频总线点对点回传延迟"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-06",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-06)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 传感配置(HardwareItem) -> 参数项(parameter)": "chassis_accelerometers",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 传感配置(HardwareItem) -> 配置数值(value)": "2 pcs",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 传感配置(HardwareItem) -> 硬件说明(description)": "底盘悬架仅布置了前桥左右 2 个三轴加速度传感器（后桥未布置）"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-07",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-07)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 传感配置(HardwareItem) -> 参数项(parameter)": "cabin_error_mics",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 传感配置(HardwareItem) -> 配置数值(value)": "4 pcs",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 传感配置(HardwareItem) -> 硬件说明(description)": "座舱顶棚前后排共布置 4 颗误差参考麦克风"
+      }
+    },
+    {
+      "edge_id": "E-HW-HW-08",
+      "source": "02_车企功放DSP与传感器配置表_HW_Sensors.csv (HW-08)",
+      "fact_dict": {
+        "车型声学配置(VehicleProgram) -> 车型名称(name)": "EV-SUV-X 2027 豪华版",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 整车信号(HardwareItem) -> 参数项(parameter)": "canfd_vehicle_signal_ms",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 整车信号(HardwareItem) -> 配置数值(value)": "10 ms",
+        "车型声学配置(VehicleProgram) -> 硬件与传感器(has_hardware_spec) -> 整车信号(HardwareItem) -> 硬件说明(description)": "CAN-FD 车速/电机转速/油门踏板信号上报周期"
+      }
+    },
+    {
+      "edge_id": "E-ALGO-ALGO-SS3D",
+      "source": "internal_algo_ontology.json (ALGO-SS3D)",
+      "fact_dict": {
+        "音响算法(AudioAlgorithm) -> 算法编号(algo_id)": "ALGO-SS3D",
+        "音响算法(AudioAlgorithm) -> 算法标准名(standard_name)": "SpatialSurround 3D（三维沉浸环绕声算法）",
+        "音响算法(AudioAlgorithm) -> 车企别名(oem_aliases)": "3D天空全景, 三维立体, 沉浸环绕声, 天空声道, 3D环绕, 立体声上混, SS3D",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP算力开销(dsp_mips)": "140 MIPS",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP内存开销(dsp_ram)": "1.1 MB",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> 最低独立功放通道(min_amp_channels)": "10 路",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 满血必备喇叭(required_speakers_full)": "FRONT_WOOFER, FRONT_MID, CENTER, REAR_COAX, SURROUND_REAR, ROOF_HEIGHT",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级最低喇叭(required_speakers_degraded)": "FRONT_WOOFER, FRONT_MID, CENTER, REAR_COAX, SURROUND_REAR",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级适配模式(degraded_mode)": "SS3D-2D / 虚拟高度环绕模式（无物理天空声道）",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级原因说明(degraded_explanation)": "缺少顶棚物理天空喇叭(ROOF_HEIGHT)，无法实现原生 3D 物理高度声像；但因具备中置(CENTER)与D柱环绕(SURROUND_REAR)，可降级适配 SS3D-2D + 心理声学虚拟抬高算法。",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 硬件升级建议(upgrade_suggestion)": "若车企坚持原生 3D 物理天空声场，需在顶棚前/中排增加至少 2~4 颗天空扬声器(ROOF_HEIGHT)，并相应扩充功放独立通道至 14~16 路。"
+      }
+    },
+    {
+      "edge_id": "E-ALGO-ALGO-ACTIVENX-RNC",
+      "source": "internal_algo_ontology.json (ALGO-ACTIVENX-RNC)",
+      "fact_dict": {
+        "音响算法(AudioAlgorithm) -> 算法编号(algo_id)": "ALGO-ACTIVENX-RNC",
+        "音响算法(AudioAlgorithm) -> 算法标准名(standard_name)": "ActiveNoiseX RNC（主动路噪消除算法）",
+        "音响算法(AudioAlgorithm) -> 车企别名(oem_aliases)": "主动路噪消除, RNC, 胎噪, 路噪主动抵消, 路面轰鸣, 主动降噪",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP算力开销(dsp_mips)": "180 MIPS",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP内存开销(dsp_ram)": "1.4 MB",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> 最低独立功放通道(min_amp_channels)": "6 路",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 满血必备喇叭(required_speakers_full)": "FRONT_WOOFER, REAR_COAX, SUBWOOFER",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级最低喇叭(required_speakers_degraded)": "FRONT_WOOFER, REAR_COAX",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级适配模式(degraded_mode)": "前排主降噪 RNC-Lite 模式",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级原因说明(degraded_explanation)": "缺少后桥加速度传感器时，仅能对前轮传入前排的胎噪做局部抵消，后排降噪效果及全车 30-300Hz 达标率会明显下降（预计降噪量降至 2.5~3.5dB）。",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 硬件升级建议(upgrade_suggestion)": "要在全车稳定达到 >=5dB 路噪消除，建议后桥悬架补齐 2 颗三轴加速度计（总计 >=4 颗），且前门低音喇叭低频下潜需 <=50Hz（当前 45Hz 已满足）+ 低音炮 35Hz 余量充足。",
+        "音响算法(AudioAlgorithm) -> 传感器与总线约束(sensor_requirements) -> 传感规格(SensorSpec) -> 传感器约束_1(sensor_1)": "chassis_accelerometers >= 4pcs (全车4轮路噪参考需至少 4 颗底盘三轴加速度计)",
+        "音响算法(AudioAlgorithm) -> 传感器与总线约束(sensor_requirements) -> 传感规格(SensorSpec) -> 传感器约束_2(sensor_2)": "cabin_error_mics >= 4pcs (座舱需至少 4 颗误差参考麦克风)",
+        "音响算法(AudioAlgorithm) -> 传感器与总线约束(sensor_requirements) -> 传感规格(SensorSpec) -> 传感器约束_3(sensor_3)": "a2b_loop_latency_ms <= 1.5ms (A2B 传感与音频回传延迟需 <=1.5ms)"
+      }
+    },
+    {
+      "edge_id": "E-ALGO-ALGO-SEAT-ZONE",
+      "source": "internal_algo_ontology.json (ALGO-SEAT-ZONE)",
+      "fact_dict": {
+        "音响算法(AudioAlgorithm) -> 算法编号(algo_id)": "ALGO-SEAT-ZONE",
+        "音响算法(AudioAlgorithm) -> 算法标准名(standard_name)": "SeatZone / Personal Audio Zone（头枕独立私密声区算法）",
+        "音响算法(AudioAlgorithm) -> 车企别名(oem_aliases)": "独立私密声区, 双区独立听音, 主副驾独立, 导航互不干扰, 头枕声区, Personal Audio Zone, SeatZone",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP算力开销(dsp_mips)": "95 MIPS",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP内存开销(dsp_ram)": "0.7 MB",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> 最低独立功放通道(min_amp_channels)": "4 路",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 满血必备喇叭(required_speakers_full)": "HEADREST_DRIVER, HEADREST_PASSENGER",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级最低喇叭(required_speakers_degraded)": "HEADREST_DRIVER",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级适配模式(degraded_mode)": "仅主驾独立头枕声区（主驾导航/通话私密播报）",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级原因说明(degraded_explanation)": "当前车型仅主驾配置了独立通道头枕喇叭(HEADREST_DRIVER)，副驾缺失头枕喇叭(HEADREST_PASSENGER)，无法实现“主副驾双区独立”；可降级为“主驾头枕独立导航/通话 + 全车门板公共娱乐”方案。",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 硬件升级建议(upgrade_suggestion)": "若要实现真正的副驾独立声区，需在副驾头枕增配 2 颗头枕扬声器（额外增加 2 路独立功放通道，功放需升级至 >=14 通道）。"
+      }
+    },
+    {
+      "edge_id": "E-ALGO-ALGO-AUDIO-RESTORE",
+      "source": "internal_algo_ontology.json (ALGO-AUDIO-RESTORE)",
+      "fact_dict": {
+        "音响算法(AudioAlgorithm) -> 算法编号(algo_id)": "ALGO-AUDIO-RESTORE",
+        "音响算法(AudioAlgorithm) -> 算法标准名(standard_name)": "AudioRestore（有损压缩音源实时修复算法）",
+        "音响算法(AudioAlgorithm) -> 车企别名(oem_aliases)": "音质修复, 高频细节还原, 流媒体压缩音源, 无损音质还原, AudioRestore, 蓝牙音质",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP算力开销(dsp_mips)": "35 MIPS",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP内存开销(dsp_ram)": "0.25 MB",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> 最低独立功放通道(min_amp_channels)": "4 路",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 满血必备喇叭(required_speakers_full)": "FRONT_TWEETER, FRONT_MID, FRONT_WOOFER",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级最低喇叭(required_speakers_degraded)": "FRONT_WOOFER",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级适配模式(degraded_mode)": "基础频带修复模式",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级原因说明(degraded_explanation)": "仅依赖前排中高频扬声器还原细节，无需额外传感器。",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 硬件升级建议(upgrade_suggestion)": "当前喇叭配置（含独立 A 柱丝膜高音）完全满足 AudioRestore 发挥最佳听感。"
+      }
+    },
+    {
+      "edge_id": "E-ALGO-ALGO-ESE-AVAS",
+      "source": "internal_algo_ontology.json (ALGO-ESE-AVAS)",
+      "fact_dict": {
+        "音响算法(AudioAlgorithm) -> 算法编号(algo_id)": "ALGO-ESE-AVAS",
+        "音响算法(AudioAlgorithm) -> 算法标准名(standard_name)": "ActiveNoiseX ESE + AVAS（车内声浪模拟与车外行人提示音）",
+        "音响算法(AudioAlgorithm) -> 车企别名(oem_aliases)": "模拟声浪, 运动加速声浪, AVAS, 低速行人警示音, ESE, 行人告警",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP算力开销(dsp_mips)": "45 MIPS",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> DSP内存开销(dsp_ram)": "0.35 MB",
+        "音响算法(AudioAlgorithm) -> 算力与通道开销(resource_cost) -> DSP资源预算(DSPBudget) -> 最低独立功放通道(min_amp_channels)": "4 路",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 满血必备喇叭(required_speakers_full)": "FRONT_WOOFER, SUBWOOFER, EXT_AVAS_SPEAKER",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级最低喇叭(required_speakers_degraded)": "FRONT_WOOFER, EXT_AVAS_SPEAKER",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级适配模式(degraded_mode)": "无低音炮基础声浪 + 车外 AVAS",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 降级原因说明(degraded_explanation)": "车内运动声浪依赖门板低音与重低音，车外 AVAS 依赖车外专用防水喇叭与独立安全通道。",
+        "音响算法(AudioAlgorithm) -> 喇叭适配规则(adaptation_rule) -> 扬声器拓扑(SpeakerTopology) -> 硬件升级建议(upgrade_suggestion)": "当前喇叭与车外 AVAS 通道、CAN-FD 信号周期均满足要求，可直接适配。",
+        "音响算法(AudioAlgorithm) -> 传感器与总线约束(sensor_requirements) -> 传感规格(SensorSpec) -> 传感器约束_1(sensor_1)": "external_avas_safety_channel >= 1ch (车外 AVAS 需具备独立安全功放通道)",
+        "音响算法(AudioAlgorithm) -> 传感器与总线约束(sensor_requirements) -> 传感规格(SensorSpec) -> 传感器约束_2(sensor_2)": "canfd_vehicle_signal_ms <= 20ms (油门/车速 CAN-FD 信号刷新周期需 <=20ms 以防声浪滞后)"
+      }
+    }
+  ]
+}

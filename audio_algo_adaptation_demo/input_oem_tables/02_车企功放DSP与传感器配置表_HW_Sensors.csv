@@ -1,0 +1,9 @@
+﻿Item_ID,类别,参数项,数值,单位,说明
+HW-01,功放硬件,amp_independent_channels,12,ch,外置功放标称提供 12 路独立 Class-D 输出通道（注：不含外部独立 AVAS 安全功放小板）
+HW-02,功放硬件,external_avas_safety_channel,1,ch,具备 1 路独立 ASIL-B 级车外 AVAS 专用功放输出
+HW-03,DSP算力,dsp_available_mips,450,MIPS,DSP 芯片开放给音响算法的可用算力上限
+HW-04,DSP内存,dsp_available_ram_mb,3.5,MB,DSP 芯片开放给音响算法的可用片上内存上限
+HW-05,音频总线,a2b_loop_latency_ms,1.2,ms,A2B 数字音频总线点对点回传延迟
+HW-06,传感配置,chassis_accelerometers,2,pcs,底盘悬架仅布置了前桥左右 2 个三轴加速度传感器（后桥未布置）
+HW-07,传感配置,cabin_error_mics,4,pcs,座舱顶棚前后排共布置 4 颗误差参考麦克风
+HW-08,整车信号,canfd_vehicle_signal_ms,10,ms,CAN-FD 车速/电机转速/油门踏板信号上报周期

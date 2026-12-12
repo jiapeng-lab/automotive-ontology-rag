@@ -1,0 +1,77 @@
+[
+  {
+    "platform_id": "PLAT-ENTRY",
+    "name": "入门纯电轿车-E1（8扬声器经济平台）",
+    "total_speakers": 8,
+    "speaker_roles": [
+      "FRONT_WOOFER",
+      "FRONT_TWEETER",
+      "REAR_COAX",
+      "EXT_AVAS_SPEAKER"
+    ],
+    "amp_independent_channels": 6,
+    "external_avas_safety_channel": 1,
+    "dsp_available_mips": 220,
+    "dsp_available_ram_mb": 1.8,
+    "chassis_accelerometers": 0,
+    "cabin_error_mics": 1,
+    "a2b_loop_latency_ms": 2.5,
+    "canfd_vehicle_signal_ms": 20,
+    "front_woofer_f0_hz": 60,
+    "note": "无中置、无环绕、无头枕、无低音炮、无底盘加速度计；前门低音下潜仅60Hz。"
+  },
+  {
+    "platform_id": "PLAT-MID",
+    "name": "中高端SUV-M2（15扬声器主力平台）",
+    "total_speakers": 15,
+    "speaker_roles": [
+      "FRONT_WOOFER",
+      "FRONT_MID",
+      "FRONT_TWEETER",
+      "CENTER",
+      "REAR_COAX",
+      "SURROUND_REAR",
+      "HEADREST_DRIVER",
+      "SUBWOOFER",
+      "EXT_AVAS_SPEAKER"
+    ],
+    "amp_independent_channels": 12,
+    "external_avas_safety_channel": 1,
+    "dsp_available_mips": 450,
+    "dsp_available_ram_mb": 3.5,
+    "chassis_accelerometers": 2,
+    "cabin_error_mics": 4,
+    "a2b_loop_latency_ms": 1.2,
+    "canfd_vehicle_signal_ms": 10,
+    "front_woofer_f0_hz": 45,
+    "note": "含主驾头枕与后备箱低音炮，但缺顶棚天空喇叭(ROOF_HEIGHT)、缺副驾头枕(HEADREST_PASSENGER)，底盘仅前桥2颗加速度计。"
+  },
+  {
+    "platform_id": "PLAT-FLAGSHIP",
+    "name": "旗舰豪华纯电-F3（23扬声器满配平台）",
+    "total_speakers": 23,
+    "speaker_roles": [
+      "FRONT_WOOFER",
+      "FRONT_MID",
+      "FRONT_TWEETER",
+      "CENTER",
+      "REAR_COAX",
+      "SURROUND_REAR",
+      "ROOF_HEIGHT",
+      "HEADREST_DRIVER",
+      "HEADREST_PASSENGER",
+      "SUBWOOFER",
+      "EXT_AVAS_SPEAKER"
+    ],
+    "amp_independent_channels": 20,
+    "external_avas_safety_channel": 1,
+    "dsp_available_mips": 900,
+    "dsp_available_ram_mb": 8.0,
+    "chassis_accelerometers": 4,
+    "cabin_error_mics": 6,
+    "a2b_loop_latency_ms": 1.0,
+    "canfd_vehicle_signal_ms": 5,
+    "front_woofer_f0_hz": 38,
+    "note": "全栈满配：4颗顶棚天空声道、主副驾双头枕、4颗底盘三轴加速度计、6颗误差麦、20路功放与900 MIPS双核DSP。"
+  }
+]

@@ -1,0 +1,31 @@
+﻿题号,难度分层,测试问题,Chunk180_召回率,Chunk180_遗漏,Chunk400_召回率,Chunk400_遗漏,OGRAG_召回率,OGRAG_遗漏,OGRAG_命中超边
+T1-01,Tier1_单算法黑话与约束,车企要求搭载车内亲子语音放大/前后排对讲增强功能，对应内部什么算法？需要多少DSP算力、内存、麦克风和A2B延迟？,60.0%,算力; 内存,100.0%,,100.0%,,ALGO-ICC; ALGO-ACTIVENX-ANC; ALGO-ACTIVENX-RNC
+T1-02,Tier1_单算法黑话与约束,客户希望有歌剧院音效和Live House厅堂混响空间模拟，内部对应哪个算法？需要多少内存存放脉冲响应和几路功放？,60.0%,算力; 内存,100.0%,,100.0%,,ALGO-VIRTUAL-HALL; ALGO-SEAT-ZONE; PLAT-FLAGSHIP
+T1-03,Tier1_单算法黑话与约束,增程车型需要做增程器轰鸣抑制/发动机阶次降噪，对应什么内部算法？需要多少MIPS算力、RPM信号周期和误差麦？,60.0%,算力; 内存,60.0%,算力; 内存,100.0%,,ALGO-ACTIVENX-ANC; PLAT-FLAGSHIP; ALGO-ACTIVENX-RNC
+T1-04,Tier1_单算法黑话与约束,车企提出高速自动调音与环境噪底补偿需求，对应内部哪个算法？算力占用、内存及闭环传感器条件是什么？,60.0%,算力; 内存,100.0%,,100.0%,,ALGO-SSVC-DEQ; ALGO-SEAT-ZONE; ALGO-ACTIVENX-ANC
+T1-05,Tier1_单算法黑话与约束,新项目要过7.1.4杜比全景声认证，内部对应算法需要多少专属DSP算力、内存、功放独立通道以及哪些必备物理喇叭？,60.0%,算力; 内存,80.0%,内存,100.0%,,ALGO-DOLBY-ATMOS; ALGO-SS3D; ALGO-SEAT-ZONE
+T1-06,Tier1_单算法黑话与约束,针对蓝牙流媒体压缩音源的高频细节恢复需求，对应什么内部算法？满血喇叭要求和DSP算力内存是多少？,50.0%,算力; 内存,50.0%,算力; 内存,100.0%,,ALGO-AUDIO-RESTORE; ALGO-SS3D; ALGO-ACTIVENX-RNC
+T2-01,Tier2_降级边界与升级条件,如果没有顶棚天空声道，Dolby Atmos 还能不能通过杜比官方认证？最低认证配置是什么？,100.0%,,100.0%,,100.0%,,ALGO-DOLBY-ATMOS; ALGO-SS3D; PLAT-FLAGSHIP
+T2-02,Tier2_降级边界与升级条件,当车企不打算在顶棚开孔装天空喇叭时，3D沉浸环绕声 SS3D 可以降级成什么模式？坚持原生3D怎么升级功放和喇叭？,100.0%,,100.0%,,100.0%,,ALGO-SS3D; ALGO-DOLBY-ATMOS; PLAT-MID
+T2-03,Tier2_降级边界与升级条件,如果底盘缺少后桥加速度计，ActiveNoiseX RNC 会降级为什么模式？降噪量会掉到多少dB？满血需要几颗加速度计？,75.0%,算法名,75.0%,算法名,100.0%,,ALGO-ACTIVENX-RNC; PLAT-ENTRY; PLAT-FLAGSHIP
+T2-04,Tier2_降级边界与升级条件,副驾没有头枕扬声器时，SeatZone 独立私密声区如何降级？改成主副驾双区独立需要把整车功放升到几通道？,100.0%,,100.0%,,100.0%,,ALGO-SEAT-ZONE; PLAT-ENTRY; PLAT-MID
+T2-05,Tier2_降级边界与升级条件,如果只有前排布置了麦克风，车内对讲增强 ICC 会怎么降级？双向防啸叫对麦克风数量和A2B延迟有什么硬要求？,100.0%,,100.0%,,100.0%,,ALGO-ICC; ALGO-SSVC-DEQ; ALGO-ACTIVENX-ANC
+T2-06,Tier2_降级边界与升级条件,如果没有独立高音单元(FRONT_TWEETER)，AudioRestore 会降级到什么模式，对12kHz以上听感有什么影响？,75.0%,算法名,100.0%,,100.0%,,ALGO-AUDIO-RESTORE; PLAT-ENTRY; ALGO-SS3D
+T3-01,Tier3_双诉求复合需求,车企同时要求高速低频路噪消除(RNC)以及主副驾互不打扰私密声区，各自对应的内部算法、DSP算力和必备硬件是什么？,33.3%,RNC算力; RNC传感器; 声区算力; 双头枕,66.7%,RNC传感器; 声区算力,100.0%,,ALGO-SEAT-ZONE; ALGO-ACTIVENX-RNC; ALGO-SS3D
+T3-02,Tier3_双诉求复合需求,希望同时搭载三维沉浸环绕声和虚拟音乐厅歌剧院音效，两个算法分别需要多少MIPS、RAM以及共同依赖哪些环绕喇叭？,50.0%,SS3D算力; VV算力; VV内存,100.0%,,100.0%,,ALGO-SS3D; ALGO-VIRTUAL-HALL; ALGO-ACTIVENX-RNC
+T3-03,Tier3_双诉求复合需求,增程SUV同时要增程器阶次降噪和车内前后排亲子语音放大，两项算法各自算力开销、麦克风要求与总线约束是什么？,50.0%,ANC算力; ICC算力; A2B延迟,66.7%,ICC算力; A2B延迟,100.0%,,ALGO-ACTIVENX-ANC; ALGO-ICC; ALGO-ACTIVENX-RNC
+T3-04,Tier3_双诉求复合需求,纯电车同时提了运动加速模拟声浪加AVAS行人警示音，以及车速随动音量动态均衡，两个算法的算力与CAN-FD车速信号周期要求分别是多少？,16.7%,ESE算法; ESE算力; AVAS安全通道; SSVC算力; SSVC周期,66.7%,AVAS安全通道; SSVC算力,100.0%,,ALGO-SSVC-DEQ; ALGO-ESE-AVAS; PLAT-FLAGSHIP
+T3-05,Tier3_双诉求复合需求,旗舰座舱要同时支持杜比全景声认证和蓝牙压缩音源音质修复，两项算法的DSP算力、内存与功放最低通道数分别是多少？,33.3%,Atmos算力; Atmos通道; AudioRestore算力; 高音要求,66.7%,AudioRestore算力; 高音要求,100.0%,,ALGO-DOLBY-ATMOS; ALGO-AUDIO-RESTORE; ALGO-SS3D
+T3-06,Tier3_双诉求复合需求,同时要求主驾头枕导航独立播报和低速行人警示音AVAS，转换成内部需求需覆盖哪两个算法、各自算力和独立通道要求？,16.7%,声区算法; 声区算力; 主驾头枕; ESE算力; 车外喇叭,83.3%,声区算力,100.0%,,ALGO-SEAT-ZONE; ALGO-ESE-AVAS; ALGO-SS3D
+T4-01,Tier4_三诉求高密度复合,新车型同时提出：胎噪主动路噪消除、主副驾独立私密声区、以及运动模拟声浪+AVAS，需要映射哪3个算法及各自MIPS算力？,33.3%,RNC算力; 声区算力; ESE; ESE算力,66.7%,声区算力; ESE算力,100.0%,,ALGO-ACTIVENX-RNC; ALGO-SEAT-ZONE; ALGO-ESE-AVAS
+T4-02,Tier4_三诉求高密度复合,豪华SUV打包提出：3D天空全景环绕声、虚拟音乐厅歌剧院音效、蓝牙流媒体高频细节修复，需列出3个算法的名称与DSP算力内存。,50.0%,SS3D算力; VV算力; AudioRestore算力,66.7%,SS3D算力; AudioRestore算力,100.0%,,ALGO-SS3D; ALGO-VIRTUAL-HALL; ALGO-AUDIO-RESTORE
+T4-03,Tier4_三诉求高密度复合,家用MPV同时要求：车内前后排亲子对讲增强、高速自动随动音量补偿、以及低频路面轰鸣消除，需核对哪3个算法的算力与A2B/麦克风要求？,50.0%,ICC算力; SSVC算力; RNC算力,83.3%,ICC算力,100.0%,,ALGO-SSVC-DEQ; ALGO-ICC; ALGO-ACTIVENX-RNC
+T4-04,Tier4_三诉求高密度复合,增程旗舰同时要：7.1.4杜比全景声认证、增程器阶次主动降噪、主副驾独立头枕声区，需覆盖3个算法的算力与关键硬件要求。,33.3%,Atmos算力; ANC算力; 声区; 声区算力,66.7%,ANC算力; 声区,100.0%,,ALGO-DOLBY-ATMOS; ALGO-SEAT-ZONE; ALGO-ACTIVENX-ANC
+T4-05,Tier4_三诉求高密度复合,经济型纯电车打算上：蓝牙压缩音源修复、车速随动音量补偿、以及低速行人警示音AVAS，请给出3个算法及合计前的各自MIPS与内存。,50.0%,AudioRestore算力; SSVC算力; ESE算力,83.3%,AudioRestore算力,100.0%,,ALGO-SSVC-DEQ; ALGO-ESE-AVAS; ALGO-AUDIO-RESTORE
+T4-06,Tier4_三诉求高密度复合,运动轿跑要求：三维沉浸环绕声SS3D、车内加速模拟声浪+AVAS、以及车内前后排语音通话增强ICC，请列出3项算法的标准名、算力及功放最低通道。,33.3%,SS3D算力; ESE; ESE算力; ICC算力,83.3%,ESE算力,66.7%,ESE; ESE算力,ALGO-ICC; ALGO-SS3D; ALGO-SEAT-ZONE
+T5-01,Tier5_跨表车型平台适配,入门纯电轿车-E1(PLAT-ENTRY)能不能上主动路噪消除RNC？它的加速度计数量、前门低音下潜和DSP算力分别是多少？,60.0%,平台; RNC算力,100.0%,,100.0%,,PLAT-ENTRY; ALGO-ACTIVENX-RNC; PLAT-FLAGSHIP
+T5-02,Tier5_跨表车型平台适配,中高端SUV-M2(PLAT-MID)想上杜比全景声Dolby Atmos，它的功放通道数、DSP算力和喇叭配置离满血Atmos差在哪？,40.0%,12路功放; 450MIPS; Atmos需16路,100.0%,,40.0%,平台; 12路功放; 450MIPS,ALGO-DOLBY-ATMOS; ALGO-SEAT-ZONE; ALGO-SS3D
+T5-03,Tier5_跨表车型平台适配,旗舰豪华纯电-F3(PLAT-FLAGSHIP)同时跑杜比全景声、RNC路噪消除和SeatZone双区声区，硬件平台有多少功放通道、DSP算力和加速度计支撑？,60.0%,20路功放; Atmos260,80.0%,20路功放,100.0%,,ALGO-ACTIVENX-RNC; PLAT-FLAGSHIP; ALGO-DOLBY-ATMOS
+T5-04,Tier5_跨表车型平台适配,入门纯电轿车-E1(PLAT-ENTRY)的A2B延迟是2.5ms、座舱只有1颗麦，能否满足双向ICC车内对讲增强的延迟与麦克风要求？,40.0%,A2B2.5ms; 麦1颗; ICC延迟2.0ms,60.0%,A2B2.5ms; 麦1颗,100.0%,,PLAT-ENTRY; ALGO-ICC; PLAT-FLAGSHIP
+T5-05,Tier5_跨表车型平台适配,中高端SUV-M2(PLAT-MID)适配虚拟音乐厅VirtualHall和SS3D环绕声，其喇叭角色和450 MIPS算力是否满足？,40.0%,450MIPS; VV65MIPS; SS3D140MIPS,100.0%,,100.0%,,PLAT-MID; ALGO-SS3D; ALGO-VIRTUAL-HALL
+T5-06,Tier5_跨表车型平台适配,旗舰豪华纯电-F3(PLAT-FLAGSHIP)的前门低音下潜、A2B延迟和误差麦克风数量是多少，能否满血跑ActiveNoiseX RNC？,20.0%,38Hz; 1.0ms; 6颗麦; RNC算法,80.0%,RNC算法,80.0%,RNC算法,PLAT-FLAGSHIP; PLAT-ENTRY; PLAT-MID

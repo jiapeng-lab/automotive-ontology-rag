@@ -1,0 +1,216 @@
+[
+  {
+    "spec_id": "SPEC-AMP-GEN3-001-OLD",
+    "product_line": "Automotive Audio",
+    "platform": "Tier1 Class-D Amp Gen2 (Legacy)",
+    "module": "Power Amplifier Stage",
+    "title": "【已废弃基线】第二代 6 通道 Class-D 功放输出规格",
+    "version": "v1.4",
+    "status": "deprecated",
+    "valid_from": "2022-01-01",
+    "valid_to": "2024-06-30",
+    "implements_concepts": ["CON-AUD-AMP-POWER"],
+    "capabilities": [
+      {"metric_name": "channels", "operator": ">=", "value": 6, "unit": "ch", "condition": "4 Ohm 负载"},
+      {"metric_name": "power_per_channel", "operator": ">=", "value": 35, "unit": "W", "condition": "14.4V, 4 Ohm"},
+      {"metric_name": "snr", "operator": ">=", "value": 92, "unit": "dB", "condition": "A-weighted"}
+    ],
+    "source_ref": {"document": "TIER1_AMP_Gen2_Spec_Archive.pdf", "version": "v1.4", "location": "Sec 3.1"}
+  },
+  {
+    "spec_id": "SPEC-AMP-GEN4-001",
+    "product_line": "Automotive Audio",
+    "platform": "Tier1 AutoAudioSW + Class-D Amp Gen4 (Standard)",
+    "module": "Power Amplifier Stage",
+    "title": "第四代标准 8 通道 Class-D 车载功放输出规格",
+    "version": "v3.2",
+    "status": "active",
+    "valid_from": "2025-01-01",
+    "implements_concepts": ["CON-AUD-AMP-POWER"],
+    "capabilities": [
+      {"metric_name": "channels", "operator": ">=", "value": 8, "unit": "ch", "condition": "4 Ohm 负载"},
+      {"metric_name": "power_per_channel", "operator": ">=", "value": 45, "unit": "W", "condition": "14.4V, 4 Ohm 额定负载"},
+      {"metric_name": "thd_plus_n", "operator": "<=", "value": 0.01, "unit": "%", "condition": "1kHz, 1W, 4 Ohm"},
+      {"metric_name": "snr", "operator": ">=", "value": 100, "unit": "dB", "condition": "A-weighted, 最大输出参考"}
+    ],
+    "depends_on": ["SPEC-ELEC-12V-001"],
+    "customization_note": "标准板为 8ch x 45W；若车企要求 >=12 通道或 >=60W/ch，需切换至 High-Power 平台(双功放芯片+主动散热方案)，BOM 与散热结构需单独报价。",
+    "source_ref": {"document": "TIER1_AutoAudioSW_AmpGen4_Spec_Demo.xlsx", "version": "v3.2", "location": "Sheet:Acoustic / Row 14-18"}
+  },
+  {
+    "spec_id": "SPEC-AUD-A2B-002",
+    "product_line": "Automotive Audio",
+    "platform": "Tier1 AutoAudioSW Audio Bus",
+    "module": "A2B Transceiver Subsystem",
+    "title": "A2B 同步数字音频总线与 PoC 远程供电规格",
+    "version": "v2.5",
+    "status": "active",
+    "valid_from": "2025-02-01",
+    "implements_concepts": ["CON-AUD-A2B"],
+    "capabilities": [
+      {"metric_name": "a2b_channels", "operator": ">=", "value": 32, "unit": "ch", "condition": "48kHz / 24-bit 上下行同步"},
+      {"metric_name": "audio_latency", "operator": "<=", "value": 2.0, "unit": "ms", "condition": "点对点确定性硬件延迟"},
+      {"metric_name": "poc_power_budget", "operator": ">=", "value": 50, "unit": "W", "condition": "Master节点通过UTP双绞线向远端节点供电"}
+    ],
+    "depends_on": ["SPEC-CDC-UPG-001"],
+    "customization_note": "PoC 远程供电需确认主机/座舱域控侧已配置 A2B Master 供电电路及开路/短路中断诊断。",
+    "source_ref": {"document": "TIER1_AutoAudioSW_Interface_Spec_Demo.pdf", "version": "v2.5", "location": "Sec 4.1 A2B Bus"}
+  },
+  {
+    "spec_id": "SPEC-AUD-RNC-003",
+    "product_line": "Software-Defined Audio",
+    "platform": "Tier1 AutoAudioSW / AutoTune",
+    "module": "RNC/ANC DSP Algorithm",
+    "title": "软件定义路噪主动消除(RNC)与声场分区算法规格",
+    "version": "v4.0",
+    "status": "active",
+    "valid_from": "2025-03-01",
+    "implements_concepts": ["CON-AUD-RNC-ANC"],
+    "capabilities": [
+      {"metric_name": "rnc_noise_reduction", "operator": ">=", "value": 6.0, "unit": "dB", "condition": "30Hz-300Hz 典型粗糙路面工况，整车声学标定后"},
+      {"metric_name": "dsp_loop_latency", "operator": "<=", "value": 1.5, "unit": "ms", "condition": "需配合低延迟 A2B 传感器链路"}
+    ],
+    "depends_on": ["SPEC-AUD-A2B-002"],
+    "customization_note": "RNC 降噪指标强依赖车身加速度传感器布置与 A2B 麦克风阵列回传延迟，需包含整车 NVH 联合调音周期。",
+    "source_ref": {"document": "TIER1_AutoAudioSW_RNC_SW_Spec_Demo.pdf", "version": "v4.0", "location": "Sec 2.3 Performance"}
+  },
+  {
+    "spec_id": "SPEC-AUD-AVAS-004",
+    "product_line": "Automotive Audio",
+    "platform": "Tier1 Safety Audio Path",
+    "module": "Safety Chime & AVAS Path",
+    "title": "ISO 26262 ASIL B 级安全提示音与 AVAS 通路规格",
+    "version": "v2.1",
+    "status": "active",
+    "valid_from": "2025-01-15",
+    "implements_concepts": ["CON-AUD-AVAS-SAFETY"],
+    "capabilities": [
+      {"metric_name": "asil_level", "operator": "enum", "value": ["QM", "ASIL A", "ASIL B"], "unit": null, "condition": "独立安全音频监控通路 + 外部扬声器负载诊断", "standard_ref": "ISO 26262"},
+      {"metric_name": "load_diagnostics", "operator": "boolean", "value": true, "unit": null, "condition": "开路/对地短路/对电源短路/负载间短路经 CAN-FD 上报"}
+    ],
+    "depends_on": ["SPEC-NET-CANFD-006"],
+    "customization_note": "仅独立安全提示音/AVAS 通路达到 ASIL B；娱乐主音频通路维持 QM 等级。",
+    "source_ref": {"document": "TIER1_Safety_Audio_Architecture_Demo.pdf", "version": "v2.1", "location": "Sec 5.2 Functional Safety"}
+  },
+  {
+    "spec_id": "SPEC-ELEC-12V-001",
+    "product_line": "Automotive Hardware Common",
+    "platform": "Tier1 12V Automotive Power Baseline",
+    "module": "Power Management Unit",
+    "title": "12V 车载电气与启停冷启动压降基线规格",
+    "version": "v3.0",
+    "status": "active",
+    "valid_from": "2025-01-01",
+    "implements_concepts": ["CON-ELEC-CRANKING"],
+    "capabilities": [
+      {"metric_name": "operating_voltage", "operator": "range", "value": [9.0, 16.0], "unit": "V", "condition": "Class A 全性能正常运行", "standard_ref": "ISO 16750-2 / LV 124"},
+      {"metric_name": "cranking_min_voltage", "operator": "<=", "value": 6.0, "unit": "V", "condition": "ISO 16750-2 Test A 冷启动压降，Class B 自动静音并在压降恢复后自恢复", "standard_ref": "ISO 16750-2"},
+      {"metric_name": "overvoltage_jump_start", "operator": ">=", "value": 24.0, "unit": "V", "condition": "持续 5 分钟无永久损坏 (Class A/B)", "standard_ref": "ISO 16750-2"}
+    ],
+    "customization_note": "标准电源基线支持 6.0V 冷启动自恢复；若车企要求 LV 124 严苛启停 3.2V 压降下不复位，需增加升压电容/Boost 预稳压电路。",
+    "source_ref": {"document": "TIER1_HW_Electrical_Baseline_Demo.xlsx", "version": "v3.0", "location": "Sheet:ISO16750-2 / Row 4-11"}
+  },
+  {
+    "spec_id": "SPEC-ENV-THERM-005",
+    "product_line": "Automotive Hardware Common",
+    "platform": "Tier1 Cabin-Mounted Baseline",
+    "module": "Thermal & Mechanical Design",
+    "title": "座舱内安装模块车规高低温环境基线规格",
+    "version": "v2.4",
+    "status": "active",
+    "valid_from": "2025-01-01",
+    "implements_concepts": ["CON-ENV-THERMAL"],
+    "capabilities": [
+      {"metric_name": "operating_temp", "operator": "range", "value": [-40, 85], "unit": "C", "condition": "乘员舱内自然对流安装位", "standard_ref": "ISO 16750-4"},
+      {"metric_name": "storage_temp", "operator": "range", "value": [-40, 105], "unit": "C", "condition": "非工作存储状态", "standard_ref": "ISO 16750-4"}
+    ],
+    "customization_note": "标准座舱件上限为 +85°C；若布置于密闭后备箱或高热耗区要求 +105°C 连续工作，需升级 AEC-Q100 Grade 2 器件与压铸散热壳体。",
+    "source_ref": {"document": "TIER1_HW_Env_Baseline_Demo.pdf", "version": "v2.4", "location": "Sec 3.1 Climatic"}
+  },
+  {
+    "spec_id": "SPEC-NET-CANFD-006",
+    "product_line": "Automotive Platform SW",
+    "platform": "Tier1 Classic/Adaptive AUTOSAR Stack",
+    "module": "Vehicle Network & Cybersecurity",
+    "title": "CAN-FD 5Mbps、UDS 诊断与 HSM/SecOC 安全通信规格",
+    "version": "v4.4",
+    "status": "active",
+    "valid_from": "2025-01-01",
+    "implements_concepts": ["CON-NET-CANFD-SEC"],
+    "capabilities": [
+      {"metric_name": "canfd_data_rate", "operator": ">=", "value": 5.0, "unit": "Mbps", "condition": "仲裁段 500kbps / 数据段最高 5Mbps", "standard_ref": "ISO 11898-2"},
+      {"metric_name": "uds_diagnostics", "operator": "boolean", "value": true, "unit": null, "condition": "完整支持 ISO 14229 UDS 诊断服务与 AUTOSAR NM", "standard_ref": "ISO 14229"},
+      {"metric_name": "secoc_hsm", "operator": "boolean", "value": true, "unit": null, "condition": "集成 HSM 安全启动、FOTA 加密及 CAN-FD SecOC 报文认证"}
+    ],
+    "source_ref": {"document": "TIER1_SW_Network_Sec_Spec_Demo.pdf", "version": "v4.4", "location": "Sec 5.1-5.3"}
+  },
+  {
+    "spec_id": "SPEC-DISP-NQ7-007",
+    "product_line": "Tier1 AutoDisplay",
+    "platform": "AutoDisplay NQ7 (Premium Neo QLED)",
+    "module": "Cabin Display Panel",
+    "title": "AutoDisplay NQ7 旗舰车载 HDR10+ 显示规格",
+    "version": "v2.0",
+    "status": "active",
+    "valid_from": "2025-02-01",
+    "implements_concepts": ["CON-DISP-OPTICAL"],
+    "capabilities": [
+      {"metric_name": "hdr_certification", "operator": "enum", "value": ["HDR10", "HDR10+"], "unit": null, "condition": "业界首批 HDR10+ 车规认证 + 无镉量子点膜(RoHS)"},
+      {"metric_name": "peak_brightness", "operator": ">=", "value": 1200, "unit": "nits", "condition": "局域调光(Local Dimming)防光晕设计"},
+      {"metric_name": "solenoid_haptics", "operator": "boolean", "value": true, "unit": null, "condition": "支持可定制电磁触觉反馈"}
+    ],
+    "source_ref": {"document": "TIER1_AutoDisplay_NQ3_NQ5_NQ7_Public_Demo.pdf", "version": "v2.0", "location": "Sec 2.2 NQ7 Tier"}
+  },
+  {
+    "spec_id": "SPEC-HUD-RV-008",
+    "product_line": "Tier1 AutoVision",
+    "platform": "AutoVision AR-HUD (Large / XL)",
+    "module": "AR Optical & Sensor Fusion Engine",
+    "title": "AutoVision AR-HUD 大视场角与三维融合投影规格",
+    "version": "v2.3",
+    "status": "active",
+    "valid_from": "2025-02-01",
+    "implements_concepts": ["CON-HUD-AR"],
+    "capabilities": [
+      {"metric_name": "fov_horizontal", "operator": ">=", "value": 15.0, "unit": "deg", "condition": "Extra-Large 型号支持 15° x 5°（Large 型号为 12° x 4°）"},
+      {"metric_name": "fov_vertical", "operator": ">=", "value": 5.0, "unit": "deg", "condition": "Extra-Large 型号，兼容无楔形膜前风挡"},
+      {"metric_name": "polarized_sunglasses_visible", "operator": "boolean", "value": true, "unit": null, "condition": "强光及佩戴偏光太阳镜工况下清晰可视"}
+    ],
+    "depends_on": ["SPEC-CDC-UPG-001"],
+    "customization_note": "15° x 5° 为 Extra-Large 型号规格，需核对前舱仪表台封装体积空间。",
+    "source_ref": {"document": "TIER1_AutoVision_Public_Spec_Demo.pdf", "version": "v2.3", "location": "Sec 3.1 AR-HUD"}
+  },
+  {
+    "spec_id": "SPEC-HUD-QVUE-009",
+    "product_line": "Tier1 AutoVision",
+    "platform": "AutoVision QVUE (Neo QLED)",
+    "module": "Windshield Base Display",
+    "title": "AutoVision QVUE 前风挡底部高亮度多屏合一显示规格",
+    "version": "v1.2",
+    "status": "active",
+    "valid_from": "2025-03-01",
+    "implements_concepts": ["CON-DISP-OPTICAL", "CON-HUD-AR"],
+    "capabilities": [
+      {"metric_name": "peak_brightness", "operator": ">=", "value": 2000, "unit": "nits", "condition": "Neo QLED 前风挡反射投影方案"},
+      {"metric_name": "contrast_ratio", "operator": ">=", "value": 254000, "unit": ":1", "condition": "典型暗室对比度"}
+    ],
+    "source_ref": {"document": "TIER1_AutoVision_QVUE_Public_Demo.pdf", "version": "v1.2", "location": "Sec 1.2 Optical"}
+  },
+  {
+    "spec_id": "SPEC-CDC-UPG-001",
+    "product_line": "Tier1 AutoCDC",
+    "platform": "AutoCDC Cockpit Domain Controller",
+    "module": "SiP Compute Core & Compliance",
+    "title": "AutoCDC 座舱域控 SiP 模块化升级与预认证规格",
+    "version": "v3.1",
+    "status": "active",
+    "valid_from": "2025-01-01",
+    "implements_concepts": ["CON-CDC-UPGRADE"],
+    "capabilities": [
+      {"metric_name": "sw_upgrade_cycle", "operator": "<=", "value": 12, "unit": "months", "condition": "支持 3-12 个月周期持续软件功能迭代"},
+      {"metric_name": "hw_sip_upgrade", "operator": "boolean", "value": true, "unit": null, "condition": "支持约 24 个月周期的通用封装 SiP 硬件模块换代"},
+      {"metric_name": "bt_wifi_precertified", "operator": "boolean", "value": true, "unit": null, "condition": "内置主要市场蓝牙/Wi-Fi 型式预认证"}
+    ],
+    "source_ref": {"document": "TIER1_AutoCDC_Public_Spec_Demo.pdf", "version": "v3.1", "location": "Sec 1.1 Architecture"}
+  }
+]

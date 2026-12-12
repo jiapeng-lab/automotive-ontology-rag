@@ -1,0 +1,82 @@
+[
+  {
+    "concept_id": "CON-AUD-AMP-POWER",
+    "standard_name": "多通道D类功放输出能力",
+    "domain": "车载声学与功放",
+    "description": "外置或域控集成 Class-D 功放的通道数、单通道额定功率、失真度与信噪比能力",
+    "oem_aliases": ["功放输出功率", "Class-D放大器", "外置功放", "声道功率", "THD+N", "SNR", "信噪比", "失真度", "External Amplifier"],
+    "standard_unit": "W"
+  },
+  {
+    "concept_id": "CON-AUD-A2B",
+    "standard_name": "A2B数字音频总线与远程供电",
+    "domain": "车载声学与功放",
+    "description": "Automotive Audio Bus 同步数字音频传输、延迟、通道数及同缆供电 PoC 能力",
+    "oem_aliases": ["A2B总线", "数字音频菊花链", "Automotive Audio Bus", "A2B PoC", "远程麦克风供电", "低延迟音频总线"],
+    "standard_unit": "ms"
+  },
+  {
+    "concept_id": "CON-AUD-RNC-ANC",
+    "standard_name": "主动路噪与声场降噪（RNC/ANC）",
+    "domain": "软件定义音频",
+    "description": "基于加速度计/麦克风阵列与 DSP 算法的车内路噪主动消除与分区声场控制",
+    "oem_aliases": ["路噪主动抵消", "主动降噪", "RNC", "ANC", "Road Noise Cancellation", "ActiveNoiseX", "静谧座舱降噪"],
+    "standard_unit": "dB"
+  },
+  {
+    "concept_id": "CON-AUD-AVAS-SAFETY",
+    "standard_name": "安全提示音与AVAS功能安全",
+    "domain": "功能安全与声学",
+    "description": "电动车低速行人警示音(AVAS)、eCall语音与安全Chime的 ISO 26262 功能安全等级保障",
+    "oem_aliases": ["AVAS", "低速行人提示音", "安全告警音", "eCall语音安全", "ASIL B音频通路", "Chime安全等级"],
+    "standard_unit": null
+  },
+  {
+    "concept_id": "CON-ELEC-CRANKING",
+    "standard_name": "12V车规电气与冷启动电压跌落",
+    "domain": "车规电气可靠性",
+    "description": "依据 ISO 16750-2 / LV 124 的常态工作电压、启停/冷启动电压跌落与过压保护能力",
+    "oem_aliases": ["电压跌落", "冷启动不重启", "启停压降", "Cranking", "ISO 16750-2", "LV 124", "12V供电范围", "过压保护"],
+    "standard_unit": "V"
+  },
+  {
+    "concept_id": "CON-ENV-THERMAL",
+    "standard_name": "车规工作温度与热冲击耐受",
+    "domain": "车规环境可靠性",
+    "description": "依据 ISO 16750-4 / LV 124 的高低温工作范围与热冲击循环耐受能力",
+    "oem_aliases": ["工作温度", "耐高温", "高低温环境", "后备箱高温", "热冲击", "ISO 16750-4", "Operating Temperature"],
+    "standard_unit": "C"
+  },
+  {
+    "concept_id": "CON-NET-CANFD-SEC",
+    "standard_name": "CAN-FD通信、UDS诊断与信息安全",
+    "domain": "车载网络与安全",
+    "description": "CAN-FD 数据段速率、ISO 14229 UDS 诊断、AUTOSAR NM 网络管理及 SecOC/HSM 安全启动",
+    "oem_aliases": ["CAN-FD", "5Mbps总线", "UDS诊断", "ISO 14229", "SecOC", "安全启动", "HSM", "AUTOSAR NM"],
+    "standard_unit": "Mbps"
+  },
+  {
+    "concept_id": "CON-DISP-OPTICAL",
+    "standard_name": "车载高端显示光学与HDR规格",
+    "domain": "智能座舱显示",
+    "description": "车载中控/副驾屏的 Neo QLED 光学参数、峰值亮度、对比度、HDR10+ 认证与触觉反馈",
+    "oem_aliases": ["HDR10+", "车载中控屏", "Neo QLED", "峰值亮度", "对比度", "AutoDisplay", "触觉反馈屏", "无镉量子点"],
+    "standard_unit": "nits"
+  },
+  {
+    "concept_id": "CON-HUD-AR",
+    "standard_name": "AR-HUD视场角与增强现实投影",
+    "domain": "智能座舱显示",
+    "description": "前风挡 AR-HUD 的水平/垂直视场角(FOV)、无楔形膜兼容、偏光镜可视性与三维融合渲染",
+    "oem_aliases": ["AR-HUD", "抬头显示", "视场角", "FOV", "无楔形膜风挡", "AutoVision", "偏光太阳镜可视"],
+    "standard_unit": "deg"
+  },
+  {
+    "concept_id": "CON-CDC-UPGRADE",
+    "standard_name": "座舱域控模块化可升级与合规预认证",
+    "domain": "座舱域控制器",
+    "description": "支持 SiP 硬件模块跨代替换、3-12 个月软件迭代周期及蓝牙/Wi-Fi 全球预认证",
+    "oem_aliases": ["座舱域控", "CDC", "硬件可升级", "SiP模块替换", "AutoCDC", "蓝牙Wi-Fi预认证", "软件周期迭代"],
+    "standard_unit": "months"
+  }
+]

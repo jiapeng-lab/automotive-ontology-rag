@@ -1,0 +1,474 @@
+[
+  {
+    "req_id": "OEM-A-REQ-001",
+    "oem": "OEM-德系豪华A",
+    "priority": "M",
+    "raw_text": "外置 Class-D 功放需支持至少 8 声道输出，单声道在 14.4V/4Ω 负载下额定功率 >=45W，1kHz/1W 下 THD+N <=0.01%，A计权信噪比 >=100dB。",
+    "normalized_concepts": [
+      "CON-AUD-AMP-POWER(多通道D类功放输出能力)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-AMP-GEN4-001"
+    ],
+    "matched_spec_titles": [
+      "SPEC-AMP-GEN4-001 | 第四代标准 8 通道 Class-D 车载功放输出规格 (v3.2)"
+    ],
+    "match_status": "CONDITIONAL_MATCH",
+    "constraint_checks": [
+      {
+        "metric_name": "channels",
+        "req_expr": ">= 8 ch（工况: 4 Ohm 负载）",
+        "spec_expr": ">= 8 ch（工况: 4 Ohm 负载）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 8.0 >= 需求下限 8.0。"
+      },
+      {
+        "metric_name": "power_per_channel",
+        "req_expr": ">= 45 W（工况: 14.4V, 4 Ohm）",
+        "spec_expr": ">= 45 W（工况: 14.4V, 4 Ohm 额定负载）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 45.0 >= 需求下限 45.0。"
+      },
+      {
+        "metric_name": "thd_plus_n",
+        "req_expr": "<= 0.01 %（工况: 1kHz, 1W, 4 Ohm）",
+        "spec_expr": "<= 0.01 %（工况: 1kHz, 1W, 4 Ohm）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 0.01 <= 需求上限 0.01。"
+      },
+      {
+        "metric_name": "snr",
+        "req_expr": ">= 100 dB（工况: A-weighted）",
+        "spec_expr": ">= 100 dB（工况: A-weighted, 最大输出参考）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 100.0 >= 需求下限 100.0。"
+      }
+    ],
+    "dependency_alerts": [
+      "依赖 [SPEC-ELEC-12V-001] 12V 车载电气与启停冷启动压降基线规格（Tier1 12V Automotive Power Baseline）"
+    ],
+    "customization_hints": [
+      "[SPEC-AMP-GEN4-001] 标准板为 8ch x 45W；若车企要求 >=12 通道或 >=60W/ch，需切换至 High-Power 平台(双功放芯片+主动散热方案)，BOM 与散热结构需单独报价。"
+    ],
+    "spec_sources": [
+      "SPEC-AMP-GEN4-001: TIER1_AutoAudioSW_AmpGen4_Spec_Demo.xlsx (v3.2, Sheet:Acoustic / Row 14-18)"
+    ],
+    "req_source": "OEM_A_Audio_SOR_Demo.xlsx (v2.0, Sheet:Audio / Row 12)"
+  },
+  {
+    "req_id": "OEM-A-REQ-002",
+    "oem": "OEM-德系豪华A",
+    "priority": "M",
+    "raw_text": "面向顶级音响选装包，外置功放需支持 12 声道、单声道功率 >=60W (4Ω)，且信噪比 >=100dB。",
+    "normalized_concepts": [
+      "CON-AUD-AMP-POWER(多通道D类功放输出能力)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-AMP-GEN4-001"
+    ],
+    "matched_spec_titles": [
+      "SPEC-AMP-GEN4-001 | 第四代标准 8 通道 Class-D 车载功放输出规格 (v3.2)"
+    ],
+    "match_status": "PARTIAL_GAP",
+    "constraint_checks": [
+      {
+        "metric_name": "channels",
+        "req_expr": ">= 12 ch（工况: 4 Ohm 负载）",
+        "spec_expr": ">= 8 ch（工况: 4 Ohm 负载）",
+        "passed": false,
+        "status": "GAP",
+        "detail": "存在 Gap：需求要求 >= 12.0，当前基线仅 8.0（差值 4.0 ch）。"
+      },
+      {
+        "metric_name": "power_per_channel",
+        "req_expr": ">= 60 W（工况: 14.4V, 4 Ohm）",
+        "spec_expr": ">= 45 W（工况: 14.4V, 4 Ohm 额定负载）",
+        "passed": false,
+        "status": "GAP",
+        "detail": "存在 Gap：需求要求 >= 60.0，当前基线仅 45.0（差值 15.0 W）。"
+      },
+      {
+        "metric_name": "snr",
+        "req_expr": ">= 100 dB（工况: A-weighted）",
+        "spec_expr": ">= 100 dB（工况: A-weighted, 最大输出参考）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 100.0 >= 需求下限 100.0。"
+      }
+    ],
+    "dependency_alerts": [
+      "依赖 [SPEC-ELEC-12V-001] 12V 车载电气与启停冷启动压降基线规格（Tier1 12V Automotive Power Baseline）"
+    ],
+    "customization_hints": [
+      "[SPEC-AMP-GEN4-001] 标准板为 8ch x 45W；若车企要求 >=12 通道或 >=60W/ch，需切换至 High-Power 平台(双功放芯片+主动散热方案)，BOM 与散热结构需单独报价。"
+    ],
+    "spec_sources": [
+      "SPEC-AMP-GEN4-001: TIER1_AutoAudioSW_AmpGen4_Spec_Demo.xlsx (v3.2, Sheet:Acoustic / Row 14-18)"
+    ],
+    "req_source": "OEM_A_Audio_SOR_Demo.xlsx (v2.0, Sheet:Audio / Row 15)"
+  },
+  {
+    "req_id": "OEM-A-REQ-003",
+    "oem": "OEM-德系豪华A",
+    "priority": "M",
+    "raw_text": "需满足 LV 124 严苛启停电压跌落要求：常态 9V~16V Class A，启停瞬间压降跌至 3.2V 时模块不得重启且能安全恢复。",
+    "normalized_concepts": [
+      "CON-ELEC-CRANKING(12V车规电气与冷启动电压跌落)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-ELEC-12V-001"
+    ],
+    "matched_spec_titles": [
+      "SPEC-ELEC-12V-001 | 12V 车载电气与启停冷启动压降基线规格 (v3.0)"
+    ],
+    "match_status": "PARTIAL_GAP",
+    "constraint_checks": [
+      {
+        "metric_name": "operating_voltage",
+        "req_expr": "[9.0, 16.0] V（工况: Class A）",
+        "spec_expr": "[9.0, 16.0] V（工况: Class A 全性能正常运行）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线范围 [9.0, 16.0] 完全覆盖需求 [9.0, 16.0]。"
+      },
+      {
+        "metric_name": "cranking_min_voltage",
+        "req_expr": "<= 3.2 V（工况: LV 124 Start-Stop 严苛压降）",
+        "spec_expr": "<= 6.0 V（工况: ISO 16750-2 Test A 冷启动压降，Class B 自动静音并在压降恢复后自恢复）",
+        "passed": false,
+        "status": "GAP",
+        "detail": "存在 Gap：需求要求 <= 3.2，当前基线为 6.0（超出 2.8 V）。"
+      }
+    ],
+    "dependency_alerts": [],
+    "customization_hints": [
+      "[SPEC-ELEC-12V-001] 标准电源基线支持 6.0V 冷启动自恢复；若车企要求 LV 124 严苛启停 3.2V 压降下不复位，需增加升压电容/Boost 预稳压电路。"
+    ],
+    "spec_sources": [
+      "SPEC-ELEC-12V-001: TIER1_HW_Electrical_Baseline_Demo.xlsx (v3.0, Sheet:ISO16750-2 / Row 4-11)"
+    ],
+    "req_source": "OEM_A_Electrical_SOR_Demo.pdf (v2.0, Sec 2.2 Voltage Sag)"
+  },
+  {
+    "req_id": "OEM-B-REQ-004",
+    "oem": "OEM-新势力B",
+    "priority": "M",
+    "raw_text": "要求具备“静谧座舱降噪 / 路噪主动抵消”功能，粗糙沥青路面 30-300Hz 频段降噪量 >=5dB，算法环路延迟 <=2.0ms。",
+    "normalized_concepts": [
+      "CON-AUD-RNC-ANC(主动路噪与声场降噪（RNC/ANC）)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-AUD-RNC-003"
+    ],
+    "matched_spec_titles": [
+      "SPEC-AUD-RNC-003 | 软件定义路噪主动消除(RNC)与声场分区算法规格 (v4.0)"
+    ],
+    "match_status": "CONDITIONAL_MATCH",
+    "constraint_checks": [
+      {
+        "metric_name": "rnc_noise_reduction",
+        "req_expr": ">= 5.0 dB（工况: 30Hz-300Hz 粗糙路面）",
+        "spec_expr": ">= 6.0 dB（工况: 30Hz-300Hz 典型粗糙路面工况，整车声学标定后）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 6.0 >= 需求下限 5.0。"
+      },
+      {
+        "metric_name": "dsp_loop_latency",
+        "req_expr": "<= 2.0 ms（工况: 端到端控制环路）",
+        "spec_expr": "<= 1.5 ms（工况: 需配合低延迟 A2B 传感器链路）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 1.5 <= 需求上限 2.0。"
+      }
+    ],
+    "dependency_alerts": [
+      "依赖 [SPEC-AUD-A2B-002] A2B 同步数字音频总线与 PoC 远程供电规格（Tier1 AutoAudioSW Audio Bus）"
+    ],
+    "customization_hints": [
+      "[SPEC-AUD-RNC-003] RNC 降噪指标强依赖车身加速度传感器布置与 A2B 麦克风阵列回传延迟，需包含整车 NVH 联合调音周期。"
+    ],
+    "spec_sources": [
+      "SPEC-AUD-RNC-003: TIER1_AutoAudioSW_RNC_SW_Spec_Demo.pdf (v4.0, Sec 2.3 Performance)"
+    ],
+    "req_source": "OEM_B_Cockpit_RFQ_Demo.docx (v1.3, Sec 4.3 NVH Audio)"
+  },
+  {
+    "req_id": "OEM-B-REQ-005",
+    "oem": "OEM-新势力B",
+    "priority": "M",
+    "raw_text": "低速行人提示音(AVAS)与碰撞预警 Chime 音频链路需达到 ISO 26262 ASIL B 功能安全等级，并支持扬声器开路/短路诊断上报。",
+    "normalized_concepts": [
+      "CON-AUD-AVAS-SAFETY(安全提示音与AVAS功能安全)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-AUD-AVAS-004"
+    ],
+    "matched_spec_titles": [
+      "SPEC-AUD-AVAS-004 | ISO 26262 ASIL B 级安全提示音与 AVAS 通路规格 (v2.1)"
+    ],
+    "match_status": "CONDITIONAL_MATCH",
+    "constraint_checks": [
+      {
+        "metric_name": "asil_level",
+        "req_expr": "ASIL B（工况: AVAS与安全提示音通路）",
+        "spec_expr": "QM/ASIL A/ASIL B（工况: 独立安全音频监控通路 + 外部扬声器负载诊断）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线支持 ASIL B。"
+      },
+      {
+        "metric_name": "load_diagnostics",
+        "req_expr": "支持（工况: 通过车内总线实时上报故障）",
+        "spec_expr": "支持（工况: 开路/对地短路/对电源短路/负载间短路经 CAN-FD 上报）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力匹配。"
+      }
+    ],
+    "dependency_alerts": [
+      "依赖 [SPEC-NET-CANFD-006] CAN-FD 5Mbps、UDS 诊断与 HSM/SecOC 安全通信规格（Tier1 Classic/Adaptive AUTOSAR Stack）"
+    ],
+    "customization_hints": [
+      "[SPEC-AUD-AVAS-004] 仅独立安全提示音/AVAS 通路达到 ASIL B；娱乐主音频通路维持 QM 等级。"
+    ],
+    "spec_sources": [
+      "SPEC-AUD-AVAS-004: TIER1_Safety_Audio_Architecture_Demo.pdf (v2.1, Sec 5.2 Functional Safety)"
+    ],
+    "req_source": "OEM_B_Cockpit_RFQ_Demo.docx (v1.3, Sec 6.1 Safety Audio)"
+  },
+  {
+    "req_id": "OEM-B-REQ-006",
+    "oem": "OEM-新势力B",
+    "priority": "M",
+    "raw_text": "旗舰中控屏需通过 HDR10+ 认证，峰值亮度 >=1000 nits，并具备触觉反馈功能。",
+    "normalized_concepts": [
+      "CON-DISP-OPTICAL(车载高端显示光学与HDR规格)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-DISP-NQ7-007"
+    ],
+    "matched_spec_titles": [
+      "SPEC-DISP-NQ7-007 | AutoDisplay NQ7 旗舰车载 HDR10+ 显示规格 (v2.0)"
+    ],
+    "match_status": "FULL_MATCH",
+    "constraint_checks": [
+      {
+        "metric_name": "hdr_certification",
+        "req_expr": "HDR10+（工况: 车规量产认证）",
+        "spec_expr": "HDR10/HDR10+（工况: 业界首批 HDR10+ 车规认证 + 无镉量子点膜(RoHS)）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线支持 HDR10+。"
+      },
+      {
+        "metric_name": "peak_brightness",
+        "req_expr": ">= 1000 nits（工况: 局域调光峰值）",
+        "spec_expr": ">= 1200 nits（工况: 局域调光(Local Dimming)防光晕设计）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 1200.0 >= 需求下限 1000.0。"
+      },
+      {
+        "metric_name": "solenoid_haptics",
+        "req_expr": "支持（工况: 主驾盲操触觉反馈）",
+        "spec_expr": "支持（工况: 支持可定制电磁触觉反馈）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力匹配。"
+      }
+    ],
+    "dependency_alerts": [],
+    "customization_hints": [],
+    "spec_sources": [
+      "SPEC-DISP-NQ7-007: TIER1_AutoDisplay_NQ3_NQ5_NQ7_Public_Demo.pdf (v2.0, Sec 2.2 NQ7 Tier)"
+    ],
+    "req_source": "OEM_B_Display_RFQ_Demo.xlsx (v1.3, Sheet:HMI / Row 8)"
+  },
+  {
+    "req_id": "OEM-B-REQ-007",
+    "oem": "OEM-新势力B",
+    "priority": "O",
+    "raw_text": "AR-HUD 需支持至少 14° 水平视场角与 4.5° 垂直视场角，适配无楔形膜前风挡，且戴偏光太阳镜时清晰可见。",
+    "normalized_concepts": [
+      "CON-HUD-AR(AR-HUD视场角与增强现实投影)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-HUD-RV-008"
+    ],
+    "matched_spec_titles": [
+      "SPEC-HUD-RV-008 | AutoVision AR-HUD 大视场角与三维融合投影规格 (v2.3)"
+    ],
+    "match_status": "CONDITIONAL_MATCH",
+    "constraint_checks": [
+      {
+        "metric_name": "fov_horizontal",
+        "req_expr": ">= 14.0 deg（工况: 无楔形膜风挡）",
+        "spec_expr": ">= 15.0 deg（工况: Extra-Large 型号支持 15° x 5°（Large 型号为 12° x 4°））",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 15.0 >= 需求下限 14.0。"
+      },
+      {
+        "metric_name": "fov_vertical",
+        "req_expr": ">= 4.5 deg（工况: 无楔形膜风挡）",
+        "spec_expr": ">= 5.0 deg（工况: Extra-Large 型号，兼容无楔形膜前风挡）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 5.0 >= 需求下限 4.5。"
+      },
+      {
+        "metric_name": "polarized_sunglasses_visible",
+        "req_expr": "支持（工况: 强光+偏光太阳镜）",
+        "spec_expr": "支持（工况: 强光及佩戴偏光太阳镜工况下清晰可视）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力匹配。"
+      }
+    ],
+    "dependency_alerts": [
+      "依赖 [SPEC-CDC-UPG-001] AutoCDC 座舱域控 SiP 模块化升级与预认证规格（AutoCDC Cockpit Domain Controller）"
+    ],
+    "customization_hints": [
+      "[SPEC-HUD-RV-008] 15° x 5° 为 Extra-Large 型号规格，需核对前舱仪表台封装体积空间。"
+    ],
+    "spec_sources": [
+      "SPEC-HUD-RV-008: TIER1_AutoVision_Public_Spec_Demo.pdf (v2.3, Sec 3.1 AR-HUD)"
+    ],
+    "req_source": "OEM_B_Display_RFQ_Demo.xlsx (v1.3, Sheet:HUD / Row 3)"
+  },
+  {
+    "req_id": "OEM-C-REQ-008",
+    "oem": "OEM-合资C",
+    "priority": "M",
+    "raw_text": "功放布置于后备箱密闭备胎槽旁，要求连续工作温度范围满足 -40°C 至 +105°C（依据 ISO 16750-4）。",
+    "normalized_concepts": [
+      "CON-ENV-THERMAL(车规工作温度与热冲击耐受)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-ENV-THERM-005"
+    ],
+    "matched_spec_titles": [
+      "SPEC-ENV-THERM-005 | 座舱内安装模块车规高低温环境基线规格 (v2.4)"
+    ],
+    "match_status": "PARTIAL_GAP",
+    "constraint_checks": [
+      {
+        "metric_name": "operating_temp",
+        "req_expr": "[-40, 105] C（工况: 后备箱密闭安装位）",
+        "spec_expr": "[-40, 85] C（工况: 乘员舱内自然对流安装位）",
+        "passed": false,
+        "status": "GAP",
+        "detail": "存在 Gap：上限不足（需 105.0，基线 85.0）。"
+      }
+    ],
+    "dependency_alerts": [],
+    "customization_hints": [
+      "[SPEC-ENV-THERM-005] 标准座舱件上限为 +85°C；若布置于密闭后备箱或高热耗区要求 +105°C 连续工作，需升级 AEC-Q100 Grade 2 器件与压铸散热壳体。"
+    ],
+    "spec_sources": [
+      "SPEC-ENV-THERM-005: TIER1_HW_Env_Baseline_Demo.pdf (v2.4, Sec 3.1 Climatic)"
+    ],
+    "req_source": "OEM_C_Env_SOR_Demo.pdf (v1.0, Sec 3.2 Thermal)"
+  },
+  {
+    "req_id": "OEM-C-REQ-009",
+    "oem": "OEM-合资C",
+    "priority": "M",
+    "raw_text": "车内控制通信采用 CAN-FD（数据段 5Mbps），需支持 ISO 14229 UDS 诊断及 HSM/SecOC 报文认证。",
+    "normalized_concepts": [
+      "CON-NET-CANFD-SEC(CAN-FD通信、UDS诊断与信息安全)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-NET-CANFD-006"
+    ],
+    "matched_spec_titles": [
+      "SPEC-NET-CANFD-006 | CAN-FD 5Mbps、UDS 诊断与 HSM/SecOC 安全通信规格 (v4.4)"
+    ],
+    "match_status": "FULL_MATCH",
+    "constraint_checks": [
+      {
+        "metric_name": "canfd_data_rate",
+        "req_expr": ">= 5.0 Mbps（工况: CAN-FD 数据段）",
+        "spec_expr": ">= 5.0 Mbps（工况: 仲裁段 500kbps / 数据段最高 5Mbps）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 5.0 >= 需求下限 5.0。"
+      },
+      {
+        "metric_name": "uds_diagnostics",
+        "req_expr": "支持（工况: ISO 14229）",
+        "spec_expr": "支持（工况: 完整支持 ISO 14229 UDS 诊断服务与 AUTOSAR NM）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力匹配。"
+      },
+      {
+        "metric_name": "secoc_hsm",
+        "req_expr": "支持（工况: 安全启动 + SecOC）",
+        "spec_expr": "支持（工况: 集成 HSM 安全启动、FOTA 加密及 CAN-FD SecOC 报文认证）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力匹配。"
+      }
+    ],
+    "dependency_alerts": [],
+    "customization_hints": [],
+    "spec_sources": [
+      "SPEC-NET-CANFD-006: TIER1_SW_Network_Sec_Spec_Demo.pdf (v4.4, Sec 5.1-5.3)"
+    ],
+    "req_source": "OEM_C_Network_SOR_Demo.pdf (v1.0, Sec 5.1 CAN-FD)"
+  },
+  {
+    "req_id": "OEM-C-REQ-010",
+    "oem": "OEM-合资C",
+    "priority": "O",
+    "raw_text": "座舱域控需支持软件 12 个月内快速迭代，硬件具备模块化升级能力，并提前完成蓝牙/Wi-Fi 预认证以缩短出海周期。",
+    "normalized_concepts": [
+      "CON-CDC-UPGRADE(座舱域控模块化可升级与合规预认证)"
+    ],
+    "matched_spec_ids": [
+      "SPEC-CDC-UPG-001"
+    ],
+    "matched_spec_titles": [
+      "SPEC-CDC-UPG-001 | AutoCDC 座舱域控 SiP 模块化升级与预认证规格 (v3.1)"
+    ],
+    "match_status": "FULL_MATCH",
+    "constraint_checks": [
+      {
+        "metric_name": "sw_upgrade_cycle",
+        "req_expr": "<= 12 months（工况: 量产后持续迭代）",
+        "spec_expr": "<= 12 months（工况: 支持 3-12 个月周期持续软件功能迭代）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力 12.0 <= 需求上限 12.0。"
+      },
+      {
+        "metric_name": "hw_sip_upgrade",
+        "req_expr": "支持（工况: 不改主架构实现硬件升级）",
+        "spec_expr": "支持（工况: 支持约 24 个月周期的通用封装 SiP 硬件模块换代）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力匹配。"
+      },
+      {
+        "metric_name": "bt_wifi_precertified",
+        "req_expr": "支持（工况: 全球主要市场型式预认证）",
+        "spec_expr": "支持（工况: 内置主要市场蓝牙/Wi-Fi 型式预认证）",
+        "passed": true,
+        "status": "PASS",
+        "detail": "满足：基线能力匹配。"
+      }
+    ],
+    "dependency_alerts": [],
+    "customization_hints": [],
+    "spec_sources": [
+      "SPEC-CDC-UPG-001: TIER1_AutoCDC_Public_Spec_Demo.pdf (v3.1, Sec 1.1 Architecture)"
+    ],
+    "req_source": "OEM_C_CDC_SOR_Demo.pdf (v1.0, Sec 1.4 Lifecycle)"
+  }
+]

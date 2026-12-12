@@ -1,0 +1,9 @@
+﻿题号,测试场景,测试需求,Baseline_事实召回率,Baseline_遗漏事实,OGRAG_事实召回率,OGRAG_遗漏事实,OGRAG_召回超边
+Q1,单诉求+隐含前置条件,车企要求高速粗糙路面胎噪主动抵消(RNC)，需要哪些必备喇叭、加速度计数量、A2B延迟和DSP算力？,83.3%,必备喇叭,100.0%,,E-ALGO-ALGO-ACTIVENX-RNC; E-ALGO-ALGO-ESE-AVAS; E-ALGO-ALGO-SS3D; E-ALGO-ALGO-SEAT-ZONE
+Q2,车企黑话+降级规则,客户要3D天空全景立体声场但顶棚不打算装天空喇叭，怎么降级适配？若坚持原生3D怎么升级？,100.0%,,100.0%,,E-ALGO-ALGO-SS3D; E-ALGO-ALGO-SEAT-ZONE; E-ALGO-ALGO-ACTIVENX-RNC; E-ALGO-ALGO-AUDIO-RESTORE
+Q3,双诉求复合需求,同时要求主副驾双区独立听音导航互不干扰，以及在线流媒体压缩音源实时音质修复，各自需要什么喇叭和算力？,100.0%,,100.0%,,E-ALGO-ALGO-AUDIO-RESTORE; E-ALGO-ALGO-SEAT-ZONE; E-SPK-SPK-01; E-SPK-SPK-03
+Q4,三诉求高密度复合需求,新车型同时提出：路面轰鸣主动消除、主副驾私密声区、运动加速模拟声浪加低速行人警示音AVAS，转换成内部需求需覆盖哪些核心算法与算力？,85.7%,AVAS安全通道约束,100.0%,,E-ALGO-ALGO-ESE-AVAS; E-ALGO-ALGO-SEAT-ZONE; E-SPK-SPK-09; E-ALGO-ALGO-ACTIVENX-RNC
+Q5,多表硬件现状核验,EV-SUV-X 2027 豪华版的A2B总线延迟、底盘加速度计数量以及前门低音喇叭频响下潜分别是多少？,25.0%,A2B延迟值; 加速度计值; 前门低音下潜,75.0%,加速度计值,E-SPK-SPK-01; E-ALGO-ALGO-ACTIVENX-RNC; E-HW-HW-05; E-SPK-SPK-04
+Q6,无源分频与功放通道细节,EV-SUV-X 的前A柱高音喇叭和主驾头枕喇叭分别是怎么驱动的，各占几路独立功放通道？功放总通道上限是多少？,25.0%,A柱高音无源分频; A柱占用0路; 功放总上限12路,75.0%,功放总上限12路,E-SPK-SPK-07; E-ALGO-ALGO-SEAT-ZONE; E-SPK-SPK-03; E-SPK-SPK-08
+Q7,车企黑话+法规与总线周期,电动车运动加速声浪和行人告警对CAN-FD车速油门信号刷新周期和车外扬声器有什么要求？,60.0%,车外喇叭角色; 低音炮角色,100.0%,,E-ALGO-ALGO-ESE-AVAS; E-SPK-SPK-09; E-HW-HW-08; E-SPK-SPK-02
+Q8,头枕缺失降级+升级通道评估,如果副驾没有头枕喇叭，SeatZone 独立私密声区可以怎么降级？要改造成双区需要把功放升到几通道？,80.0%,升级通道要求,100.0%,,E-ALGO-ALGO-SEAT-ZONE; E-SPK-SPK-07; E-SPK-SPK-03; E-ALGO-ALGO-SS3D

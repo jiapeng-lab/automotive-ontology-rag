@@ -1,0 +1,303 @@
+[
+  {
+    "algo_id": "ALGO-SS3D",
+    "standard_name": "SpatialSurround 3D（三维沉浸环绕声）",
+    "oem_aliases": [
+      "3D天空全景",
+      "三维立体声场",
+      "沉浸环绕声",
+      "天空声道",
+      "立体声上混",
+      "SS3D"
+    ],
+    "dsp_mips": 140,
+    "dsp_ram_mb": 1.1,
+    "min_amp_channels": 10,
+    "required_speakers_full": [
+      "FRONT_WOOFER",
+      "FRONT_MID",
+      "CENTER",
+      "REAR_COAX",
+      "SURROUND_REAR",
+      "ROOF_HEIGHT"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER",
+      "FRONT_MID",
+      "CENTER",
+      "REAR_COAX",
+      "SURROUND_REAR"
+    ],
+    "degraded_mode": "SS3D-2D 虚拟高度环绕模式",
+    "degraded_reason": "缺少顶棚物理天空喇叭(ROOF_HEIGHT)时无法形成物理高度声像，降级为基于中置与D柱的心理声学虚拟抬高。",
+    "upgrade_suggestion": "坚持原生3D需在顶棚增加2~4颗ROOF_HEIGHT天空喇叭，功放独立通道升级至14~16路。",
+    "sensor_constraints": []
+  },
+  {
+    "algo_id": "ALGO-ACTIVENX-RNC",
+    "standard_name": "ActiveNoiseX RNC（主动路噪消除）",
+    "oem_aliases": [
+      "主动路噪消除",
+      "RNC",
+      "胎噪抵消",
+      "路面轰鸣消除",
+      "低频路噪降噪"
+    ],
+    "dsp_mips": 180,
+    "dsp_ram_mb": 1.4,
+    "min_amp_channels": 6,
+    "required_speakers_full": [
+      "FRONT_WOOFER",
+      "REAR_COAX",
+      "SUBWOOFER"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER",
+      "REAR_COAX"
+    ],
+    "degraded_mode": "RNC-Lite 前排局部路噪抵消",
+    "degraded_reason": "后桥缺少加速度计或无低音炮时，后排降噪衰减明显，全车30-300Hz降噪量由>=5dB降至2.5~3.5dB。",
+    "upgrade_suggestion": "全车>=5dB需前后桥共>=4颗底盘三轴加速度计、座舱>=4颗误差麦、A2B延迟<=1.5ms、前门低音下潜<=50Hz。",
+    "sensor_constraints": [
+      "chassis_accelerometers>=4pcs",
+      "cabin_error_mics>=4pcs",
+      "a2b_loop_latency<=1.5ms"
+    ]
+  },
+  {
+    "algo_id": "ALGO-ACTIVENX-ANC",
+    "standard_name": "ActiveNoiseX EOC/ANC（动力阶次主动降噪）",
+    "oem_aliases": [
+      "发动机阶次降噪",
+      "EOC",
+      "增程器降噪",
+      "电驱啸叫抵消",
+      "动力轰鸣抑制"
+    ],
+    "dsp_mips": 75,
+    "dsp_ram_mb": 0.6,
+    "min_amp_channels": 4,
+    "required_speakers_full": [
+      "FRONT_WOOFER",
+      "REAR_COAX",
+      "SUBWOOFER"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER",
+      "REAR_COAX"
+    ],
+    "degraded_mode": "前排主驾区阶次抑制模式",
+    "degraded_reason": "误差麦克风少于2颗时仅能覆盖前排乘员头部区域。",
+    "upgrade_suggestion": "需通过CAN-FD实时获取发动机/增程器RPM转速信号（周期<=10ms）并配备>=2颗座舱误差麦。",
+    "sensor_constraints": [
+      "cabin_error_mics>=2pcs",
+      "canfd_rpm_signal<=10ms"
+    ]
+  },
+  {
+    "algo_id": "ALGO-SEAT-ZONE",
+    "standard_name": "SeatZone（头枕独立私密声区）",
+    "oem_aliases": [
+      "独立私密声区",
+      "双区独立听音",
+      "主副驾互不打扰",
+      "头枕导航播报",
+      "Personal Audio Zone"
+    ],
+    "dsp_mips": 95,
+    "dsp_ram_mb": 0.7,
+    "min_amp_channels": 4,
+    "required_speakers_full": [
+      "HEADREST_DRIVER",
+      "HEADREST_PASSENGER"
+    ],
+    "required_speakers_degraded": [
+      "HEADREST_DRIVER"
+    ],
+    "degraded_mode": "仅主驾独立头枕声区",
+    "degraded_reason": "副驾未配头枕喇叭(HEADREST_PASSENGER)时无法做双区隔离，仅支持主驾私密导航/电话。",
+    "upgrade_suggestion": "实现主副驾双区需副驾增配2颗独立通道头枕喇叭（共占4路功放），整车功放建议>=14通道。",
+    "sensor_constraints": []
+  },
+  {
+    "algo_id": "ALGO-AUDIO-RESTORE",
+    "standard_name": "AudioRestore（有损流媒体音源实时修复）",
+    "oem_aliases": [
+      "音质修复",
+      "高频细节还原",
+      "蓝牙流媒体无损感",
+      "压缩音源恢复",
+      "AudioRestore"
+    ],
+    "dsp_mips": 35,
+    "dsp_ram_mb": 0.25,
+    "min_amp_channels": 4,
+    "required_speakers_full": [
+      "FRONT_TWEETER",
+      "FRONT_MID",
+      "FRONT_WOOFER"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER"
+    ],
+    "degraded_mode": "基础中频补偿模式",
+    "degraded_reason": "缺少独立高音单元(FRONT_TWEETER)时，12kHz以上高频泛音修复听感会打折扣。",
+    "upgrade_suggestion": "推荐配置A柱独立丝膜/铝膜高音单元以发挥最佳高频细节修复效果，无需额外传感器。",
+    "sensor_constraints": []
+  },
+  {
+    "algo_id": "ALGO-ESE-AVAS",
+    "standard_name": "ActiveNoiseX ESE+AVAS（车内声浪模拟与车外行人警示）",
+    "oem_aliases": [
+      "运动模拟声浪",
+      "电动车加速声浪",
+      "AVAS",
+      "低速行人警示音",
+      "ESE"
+    ],
+    "dsp_mips": 45,
+    "dsp_ram_mb": 0.35,
+    "min_amp_channels": 4,
+    "required_speakers_full": [
+      "FRONT_WOOFER",
+      "SUBWOOFER",
+      "EXT_AVAS_SPEAKER"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER",
+      "EXT_AVAS_SPEAKER"
+    ],
+    "degraded_mode": "无低音炮基础声浪 + 合规车外AVAS",
+    "degraded_reason": "无低音炮时车内低频澎湃感减弱，但车外AVAS合规性不受影响。",
+    "upgrade_suggestion": "车外AVAS必须具备独立ASIL-B安全功放通道(external_avas_safety_channel>=1ch)及CAN-FD车速/油门信号<=20ms。",
+    "sensor_constraints": [
+      "external_avas_safety_channel>=1ch",
+      "canfd_vehicle_signal<=20ms"
+    ]
+  },
+  {
+    "algo_id": "ALGO-VIRTUAL-HALL",
+    "standard_name": "VirtualHall（虚拟音乐厅声场空间渲染）",
+    "oem_aliases": [
+      "虚拟音乐厅",
+      "歌剧院音效",
+      "声场空间模拟",
+      "Live House模式",
+      "混响空间渲染"
+    ],
+    "dsp_mips": 65,
+    "dsp_ram_mb": 0.85,
+    "min_amp_channels": 8,
+    "required_speakers_full": [
+      "FRONT_WOOFER",
+      "FRONT_MID",
+      "CENTER",
+      "REAR_COAX",
+      "SURROUND_REAR"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER",
+      "REAR_COAX"
+    ],
+    "degraded_mode": "4门基础虚拟混响模式",
+    "degraded_reason": "缺少中置与D柱环绕时，空间早期反射声定位感变弱，仅能提供基础厅堂混响。",
+    "upgrade_suggestion": "建议配置中置(CENTER)与D柱环绕(SURROUND_REAR)，且DSP需预留>=0.85MB内存存放多厅堂脉冲响应(IR)。",
+    "sensor_constraints": []
+  },
+  {
+    "algo_id": "ALGO-SSVC-DEQ",
+    "standard_name": "SSVC + Dynamic EQ（车速随动音量与噪底动态均衡）",
+    "oem_aliases": [
+      "车速随动音量",
+      "高速自动调音",
+      "环境噪底补偿",
+      "动态响度均衡",
+      "SSVC"
+    ],
+    "dsp_mips": 20,
+    "dsp_ram_mb": 0.15,
+    "min_amp_channels": 4,
+    "required_speakers_full": [
+      "FRONT_WOOFER",
+      "REAR_COAX"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER"
+    ],
+    "degraded_mode": "纯车速查表开环补偿模式",
+    "degraded_reason": "缺少座舱环境监测麦克风时，无法感知开窗/空调风噪突变，仅按车速曲线做开环增益补偿。",
+    "upgrade_suggestion": "闭环动态均衡需>=1颗座舱麦克风及CAN-FD车速信号<=50ms。",
+    "sensor_constraints": [
+      "cabin_error_mics>=1pcs",
+      "canfd_vehicle_signal<=50ms"
+    ]
+  },
+  {
+    "algo_id": "ALGO-ICC",
+    "standard_name": "In-Car Communication（车内前后排语音通话增强 ICC）",
+    "oem_aliases": [
+      "车内传话",
+      "前后排对讲增强",
+      "亲子语音放大",
+      "车内沟通增强",
+      "ICC"
+    ],
+    "dsp_mips": 85,
+    "dsp_ram_mb": 0.55,
+    "min_amp_channels": 6,
+    "required_speakers_full": [
+      "FRONT_MID",
+      "REAR_COAX",
+      "SURROUND_REAR"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER",
+      "REAR_COAX"
+    ],
+    "degraded_mode": "单向前排向后排语音播报模式",
+    "degraded_reason": "仅前排布置顶棚通话麦时，只能把前排声音传给后排，无法实现后排向主驾双向清晰传话。",
+    "upgrade_suggestion": "双向低啸叫ICC需前后排共>=2颗定向语音麦，且A2B端到端音频延迟必须<=2.0ms以防回声与声学啸叫。",
+    "sensor_constraints": [
+      "cabin_error_mics>=2pcs",
+      "a2b_loop_latency<=2.0ms"
+    ]
+  },
+  {
+    "algo_id": "ALGO-DOLBY-ATMOS",
+    "standard_name": "Dolby Atmos Automotive（车载杜比全景声对象渲染）",
+    "oem_aliases": [
+      "杜比全景声",
+      "Dolby Atmos",
+      "7.1.4全景声",
+      "声音对象渲染",
+      "全景声认证"
+    ],
+    "dsp_mips": 260,
+    "dsp_ram_mb": 2.4,
+    "min_amp_channels": 16,
+    "required_speakers_full": [
+      "FRONT_WOOFER",
+      "FRONT_MID",
+      "FRONT_TWEETER",
+      "CENTER",
+      "REAR_COAX",
+      "SURROUND_REAR",
+      "ROOF_HEIGHT",
+      "SUBWOOFER"
+    ],
+    "required_speakers_degraded": [
+      "FRONT_WOOFER",
+      "CENTER",
+      "REAR_COAX",
+      "SURROUND_REAR",
+      "ROOF_HEIGHT",
+      "SUBWOOFER"
+    ],
+    "degraded_mode": "5.1.2 精简版杜比全景声认证配置",
+    "degraded_reason": "杜比官方车规认证强制要求至少2颗物理顶棚天空声道(ROOF_HEIGHT)及独立重低音(SUBWOOFER)，缺天空声道无法通过Atmos认证。",
+    "upgrade_suggestion": "满血7.1.4需>=16路独立功放通道、4颗顶棚天空喇叭(ROOF_HEIGHT)及>=260 MIPS / 2.4MB专属DSP资源，且需走杜比实验室认证。",
+    "sensor_constraints": [
+      "a2b_loop_latency<=2.0ms"
+    ]
+  }
+]

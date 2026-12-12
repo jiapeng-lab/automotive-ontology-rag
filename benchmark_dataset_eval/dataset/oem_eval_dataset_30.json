@@ -1,0 +1,1259 @@
+[
+  {
+    "qid": "T1-01",
+    "tier": "Tier1_单算法黑话与约束",
+    "query": "车企要求搭载车内亲子语音放大/前后排对讲增强功能，对应内部什么算法？需要多少DSP算力、内存、麦克风和A2B延迟？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "In-Car Communication"
+        ]
+      ],
+      [
+        "算力",
+        [
+          "85 MIPS"
+        ]
+      ],
+      [
+        "内存",
+        [
+          "0.55 MB"
+        ]
+      ],
+      [
+        "麦克风",
+        [
+          "cabin_error_mics>=2pcs"
+        ]
+      ],
+      [
+        "A2B延迟",
+        [
+          "2.0ms"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ICC"
+    ]
+  },
+  {
+    "qid": "T1-02",
+    "tier": "Tier1_单算法黑话与约束",
+    "query": "客户希望有歌剧院音效和Live House厅堂混响空间模拟，内部对应哪个算法？需要多少内存存放脉冲响应和几路功放？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "VirtualHall"
+        ]
+      ],
+      [
+        "算力",
+        [
+          "65 MIPS"
+        ]
+      ],
+      [
+        "内存",
+        [
+          "0.85 MB"
+        ]
+      ],
+      [
+        "功放通道",
+        [
+          "8"
+        ]
+      ],
+      [
+        "推荐喇叭",
+        [
+          "CENTER",
+          "SURROUND_REAR"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-VIRTUAL-HALL"
+    ]
+  },
+  {
+    "qid": "T1-03",
+    "tier": "Tier1_单算法黑话与约束",
+    "query": "增程车型需要做增程器轰鸣抑制/发动机阶次降噪，对应什么内部算法？需要多少MIPS算力、RPM信号周期和误差麦？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "EOC/ANC"
+        ]
+      ],
+      [
+        "算力",
+        [
+          "75 MIPS"
+        ]
+      ],
+      [
+        "内存",
+        [
+          "0.6 MB"
+        ]
+      ],
+      [
+        "RPM周期",
+        [
+          "10ms"
+        ]
+      ],
+      [
+        "误差麦",
+        [
+          "cabin_error_mics>=2pcs"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ACTIVENX-ANC"
+    ]
+  },
+  {
+    "qid": "T1-04",
+    "tier": "Tier1_单算法黑话与约束",
+    "query": "车企提出高速自动调音与环境噪底补偿需求，对应内部哪个算法？算力占用、内存及闭环传感器条件是什么？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "SSVC"
+        ]
+      ],
+      [
+        "算力",
+        [
+          "20 MIPS"
+        ]
+      ],
+      [
+        "内存",
+        [
+          "0.15 MB"
+        ]
+      ],
+      [
+        "麦克风",
+        [
+          "cabin_error_mics>=1pcs"
+        ]
+      ],
+      [
+        "车速周期",
+        [
+          "50ms"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-SSVC-DEQ"
+    ]
+  },
+  {
+    "qid": "T1-05",
+    "tier": "Tier1_单算法黑话与约束",
+    "query": "新项目要过7.1.4杜比全景声认证，内部对应算法需要多少专属DSP算力、内存、功放独立通道以及哪些必备物理喇叭？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "Dolby Atmos"
+        ]
+      ],
+      [
+        "算力",
+        [
+          "260 MIPS"
+        ]
+      ],
+      [
+        "内存",
+        [
+          "2.4 MB"
+        ]
+      ],
+      [
+        "功放通道",
+        [
+          "16"
+        ]
+      ],
+      [
+        "强制天空喇叭",
+        [
+          "ROOF_HEIGHT"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-DOLBY-ATMOS"
+    ]
+  },
+  {
+    "qid": "T1-06",
+    "tier": "Tier1_单算法黑话与约束",
+    "query": "针对蓝牙流媒体压缩音源的高频细节恢复需求，对应什么内部算法？满血喇叭要求和DSP算力内存是多少？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "AudioRestore"
+        ]
+      ],
+      [
+        "算力",
+        [
+          "35 MIPS"
+        ]
+      ],
+      [
+        "内存",
+        [
+          "0.25 MB"
+        ]
+      ],
+      [
+        "独立高音",
+        [
+          "FRONT_TWEETER"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-AUDIO-RESTORE"
+    ]
+  },
+  {
+    "qid": "T2-01",
+    "tier": "Tier2_降级边界与升级条件",
+    "query": "如果没有顶棚天空声道，Dolby Atmos 还能不能通过杜比官方认证？最低认证配置是什么？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "Dolby Atmos"
+        ]
+      ],
+      [
+        "降级认证配置",
+        [
+          "5.1.2"
+        ]
+      ],
+      [
+        "认证红线",
+        [
+          "无法通过Atmos认证"
+        ]
+      ],
+      [
+        "强制角色",
+        [
+          "ROOF_HEIGHT"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-DOLBY-ATMOS"
+    ]
+  },
+  {
+    "qid": "T2-02",
+    "tier": "Tier2_降级边界与升级条件",
+    "query": "当车企不打算在顶棚开孔装天空喇叭时，3D沉浸环绕声 SS3D 可以降级成什么模式？坚持原生3D怎么升级功放和喇叭？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "SpatialSurround 3D"
+        ]
+      ],
+      [
+        "降级模式",
+        [
+          "SS3D-2D"
+        ]
+      ],
+      [
+        "缺件角色",
+        [
+          "ROOF_HEIGHT"
+        ]
+      ],
+      [
+        "升级通道",
+        [
+          "14~16"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-SS3D"
+    ]
+  },
+  {
+    "qid": "T2-03",
+    "tier": "Tier2_降级边界与升级条件",
+    "query": "如果底盘缺少后桥加速度计，ActiveNoiseX RNC 会降级为什么模式？降噪量会掉到多少dB？满血需要几颗加速度计？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "ActiveNoiseX RNC"
+        ]
+      ],
+      [
+        "降级模式",
+        [
+          "RNC-Lite"
+        ]
+      ],
+      [
+        "降噪衰减",
+        [
+          "2.5~3.5dB"
+        ]
+      ],
+      [
+        "满血传感器",
+        [
+          "chassis_accelerometers>=4pcs"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ACTIVENX-RNC"
+    ]
+  },
+  {
+    "qid": "T2-04",
+    "tier": "Tier2_降级边界与升级条件",
+    "query": "副驾没有头枕扬声器时，SeatZone 独立私密声区如何降级？改成主副驾双区独立需要把整车功放升到几通道？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "SeatZone"
+        ]
+      ],
+      [
+        "降级模式",
+        [
+          "仅主驾独立头枕声区"
+        ]
+      ],
+      [
+        "缺失角色",
+        [
+          "HEADREST_PASSENGER"
+        ]
+      ],
+      [
+        "升级通道",
+        [
+          "14"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-SEAT-ZONE"
+    ]
+  },
+  {
+    "qid": "T2-05",
+    "tier": "Tier2_降级边界与升级条件",
+    "query": "如果只有前排布置了麦克风，车内对讲增强 ICC 会怎么降级？双向防啸叫对麦克风数量和A2B延迟有什么硬要求？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "In-Car Communication"
+        ]
+      ],
+      [
+        "降级模式",
+        [
+          "单向前排向后排"
+        ]
+      ],
+      [
+        "双向麦要求",
+        [
+          "cabin_error_mics>=2pcs"
+        ]
+      ],
+      [
+        "防啸叫延迟",
+        [
+          "2.0ms"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ICC"
+    ]
+  },
+  {
+    "qid": "T2-06",
+    "tier": "Tier2_降级边界与升级条件",
+    "query": "如果没有独立高音单元(FRONT_TWEETER)，AudioRestore 会降级到什么模式，对12kHz以上听感有什么影响？",
+    "required_facts": [
+      [
+        "算法名",
+        [
+          "AudioRestore"
+        ]
+      ],
+      [
+        "降级模式",
+        [
+          "基础中频补偿模式"
+        ]
+      ],
+      [
+        "听感影响",
+        [
+          "12kHz"
+        ]
+      ],
+      [
+        "高音角色",
+        [
+          "FRONT_TWEETER"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-AUDIO-RESTORE"
+    ]
+  },
+  {
+    "qid": "T3-01",
+    "tier": "Tier3_双诉求复合需求",
+    "query": "车企同时要求高速低频路噪消除(RNC)以及主副驾互不打扰私密声区，各自对应的内部算法、DSP算力和必备硬件是什么？",
+    "required_facts": [
+      [
+        "RNC算法",
+        [
+          "ActiveNoiseX RNC"
+        ]
+      ],
+      [
+        "RNC算力",
+        [
+          "180 MIPS"
+        ]
+      ],
+      [
+        "RNC传感器",
+        [
+          "chassis_accelerometers>=4pcs"
+        ]
+      ],
+      [
+        "声区算法",
+        [
+          "SeatZone"
+        ]
+      ],
+      [
+        "声区算力",
+        [
+          "95 MIPS"
+        ]
+      ],
+      [
+        "双头枕",
+        [
+          "HEADREST_PASSENGER"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ACTIVENX-RNC",
+      "ALGO-SEAT-ZONE"
+    ]
+  },
+  {
+    "qid": "T3-02",
+    "tier": "Tier3_双诉求复合需求",
+    "query": "希望同时搭载三维沉浸环绕声和虚拟音乐厅歌剧院音效，两个算法分别需要多少MIPS、RAM以及共同依赖哪些环绕喇叭？",
+    "required_facts": [
+      [
+        "SS3D算法",
+        [
+          "SpatialSurround 3D"
+        ]
+      ],
+      [
+        "SS3D算力",
+        [
+          "140 MIPS"
+        ]
+      ],
+      [
+        "VV算法",
+        [
+          "VirtualHall"
+        ]
+      ],
+      [
+        "VV算力",
+        [
+          "65 MIPS"
+        ]
+      ],
+      [
+        "VV内存",
+        [
+          "0.85 MB"
+        ]
+      ],
+      [
+        "环绕喇叭",
+        [
+          "SURROUND_REAR"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-SS3D",
+      "ALGO-VIRTUAL-HALL"
+    ]
+  },
+  {
+    "qid": "T3-03",
+    "tier": "Tier3_双诉求复合需求",
+    "query": "增程SUV同时要增程器阶次降噪和车内前后排亲子语音放大，两项算法各自算力开销、麦克风要求与总线约束是什么？",
+    "required_facts": [
+      [
+        "ANC算法",
+        [
+          "EOC/ANC"
+        ]
+      ],
+      [
+        "ANC算力",
+        [
+          "75 MIPS"
+        ]
+      ],
+      [
+        "RPM信号",
+        [
+          "10ms"
+        ]
+      ],
+      [
+        "ICC算法",
+        [
+          "In-Car Communication"
+        ]
+      ],
+      [
+        "ICC算力",
+        [
+          "85 MIPS"
+        ]
+      ],
+      [
+        "A2B延迟",
+        [
+          "2.0ms"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ACTIVENX-ANC",
+      "ALGO-ICC"
+    ]
+  },
+  {
+    "qid": "T3-04",
+    "tier": "Tier3_双诉求复合需求",
+    "query": "纯电车同时提了运动加速模拟声浪加AVAS行人警示音，以及车速随动音量动态均衡，两个算法的算力与CAN-FD车速信号周期要求分别是多少？",
+    "required_facts": [
+      [
+        "ESE算法",
+        [
+          "ESE+AVAS"
+        ]
+      ],
+      [
+        "ESE算力",
+        [
+          "45 MIPS"
+        ]
+      ],
+      [
+        "AVAS安全通道",
+        [
+          "external_avas_safety_channel>=1ch"
+        ]
+      ],
+      [
+        "SSVC算法",
+        [
+          "SSVC"
+        ]
+      ],
+      [
+        "SSVC算力",
+        [
+          "20 MIPS"
+        ]
+      ],
+      [
+        "SSVC周期",
+        [
+          "50ms"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ESE-AVAS",
+      "ALGO-SSVC-DEQ"
+    ]
+  },
+  {
+    "qid": "T3-05",
+    "tier": "Tier3_双诉求复合需求",
+    "query": "旗舰座舱要同时支持杜比全景声认证和蓝牙压缩音源音质修复，两项算法的DSP算力、内存与功放最低通道数分别是多少？",
+    "required_facts": [
+      [
+        "Atmos算法",
+        [
+          "Dolby Atmos"
+        ]
+      ],
+      [
+        "Atmos算力",
+        [
+          "260 MIPS"
+        ]
+      ],
+      [
+        "Atmos通道",
+        [
+          "16"
+        ]
+      ],
+      [
+        "AudioRestore算法",
+        [
+          "AudioRestore"
+        ]
+      ],
+      [
+        "AudioRestore算力",
+        [
+          "35 MIPS"
+        ]
+      ],
+      [
+        "高音要求",
+        [
+          "FRONT_TWEETER"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-DOLBY-ATMOS",
+      "ALGO-AUDIO-RESTORE"
+    ]
+  },
+  {
+    "qid": "T3-06",
+    "tier": "Tier3_双诉求复合需求",
+    "query": "同时要求主驾头枕导航独立播报和低速行人警示音AVAS，转换成内部需求需覆盖哪两个算法、各自算力和独立通道要求？",
+    "required_facts": [
+      [
+        "声区算法",
+        [
+          "SeatZone"
+        ]
+      ],
+      [
+        "声区算力",
+        [
+          "95 MIPS"
+        ]
+      ],
+      [
+        "主驾头枕",
+        [
+          "HEADREST_DRIVER"
+        ]
+      ],
+      [
+        "ESE算法",
+        [
+          "ESE+AVAS"
+        ]
+      ],
+      [
+        "ESE算力",
+        [
+          "45 MIPS"
+        ]
+      ],
+      [
+        "车外喇叭",
+        [
+          "EXT_AVAS_SPEAKER"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-SEAT-ZONE",
+      "ALGO-ESE-AVAS"
+    ]
+  },
+  {
+    "qid": "T4-01",
+    "tier": "Tier4_三诉求高密度复合",
+    "query": "新车型同时提出：胎噪主动路噪消除、主副驾独立私密声区、以及运动模拟声浪+AVAS，需要映射哪3个算法及各自MIPS算力？",
+    "required_facts": [
+      [
+        "RNC",
+        [
+          "ActiveNoiseX RNC"
+        ]
+      ],
+      [
+        "RNC算力",
+        [
+          "180 MIPS"
+        ]
+      ],
+      [
+        "声区",
+        [
+          "SeatZone"
+        ]
+      ],
+      [
+        "声区算力",
+        [
+          "95 MIPS"
+        ]
+      ],
+      [
+        "ESE",
+        [
+          "ESE+AVAS"
+        ]
+      ],
+      [
+        "ESE算力",
+        [
+          "45 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ACTIVENX-RNC",
+      "ALGO-SEAT-ZONE",
+      "ALGO-ESE-AVAS"
+    ]
+  },
+  {
+    "qid": "T4-02",
+    "tier": "Tier4_三诉求高密度复合",
+    "query": "豪华SUV打包提出：3D天空全景环绕声、虚拟音乐厅歌剧院音效、蓝牙流媒体高频细节修复，需列出3个算法的名称与DSP算力内存。",
+    "required_facts": [
+      [
+        "SS3D",
+        [
+          "SpatialSurround 3D"
+        ]
+      ],
+      [
+        "SS3D算力",
+        [
+          "140 MIPS"
+        ]
+      ],
+      [
+        "VV",
+        [
+          "VirtualHall"
+        ]
+      ],
+      [
+        "VV算力",
+        [
+          "65 MIPS"
+        ]
+      ],
+      [
+        "AudioRestore",
+        [
+          "AudioRestore"
+        ]
+      ],
+      [
+        "AudioRestore算力",
+        [
+          "35 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-SS3D",
+      "ALGO-VIRTUAL-HALL",
+      "ALGO-AUDIO-RESTORE"
+    ]
+  },
+  {
+    "qid": "T4-03",
+    "tier": "Tier4_三诉求高密度复合",
+    "query": "家用MPV同时要求：车内前后排亲子对讲增强、高速自动随动音量补偿、以及低频路面轰鸣消除，需核对哪3个算法的算力与A2B/麦克风要求？",
+    "required_facts": [
+      [
+        "ICC",
+        [
+          "In-Car Communication"
+        ]
+      ],
+      [
+        "ICC算力",
+        [
+          "85 MIPS"
+        ]
+      ],
+      [
+        "SSVC",
+        [
+          "SSVC"
+        ]
+      ],
+      [
+        "SSVC算力",
+        [
+          "20 MIPS"
+        ]
+      ],
+      [
+        "RNC",
+        [
+          "ActiveNoiseX RNC"
+        ]
+      ],
+      [
+        "RNC算力",
+        [
+          "180 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-ICC",
+      "ALGO-SSVC-DEQ",
+      "ALGO-ACTIVENX-RNC"
+    ]
+  },
+  {
+    "qid": "T4-04",
+    "tier": "Tier4_三诉求高密度复合",
+    "query": "增程旗舰同时要：7.1.4杜比全景声认证、增程器阶次主动降噪、主副驾独立头枕声区，需覆盖3个算法的算力与关键硬件要求。",
+    "required_facts": [
+      [
+        "Atmos",
+        [
+          "Dolby Atmos"
+        ]
+      ],
+      [
+        "Atmos算力",
+        [
+          "260 MIPS"
+        ]
+      ],
+      [
+        "ANC",
+        [
+          "EOC/ANC"
+        ]
+      ],
+      [
+        "ANC算力",
+        [
+          "75 MIPS"
+        ]
+      ],
+      [
+        "声区",
+        [
+          "SeatZone"
+        ]
+      ],
+      [
+        "声区算力",
+        [
+          "95 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-DOLBY-ATMOS",
+      "ALGO-ACTIVENX-ANC",
+      "ALGO-SEAT-ZONE"
+    ]
+  },
+  {
+    "qid": "T4-05",
+    "tier": "Tier4_三诉求高密度复合",
+    "query": "经济型纯电车打算上：蓝牙压缩音源修复、车速随动音量补偿、以及低速行人警示音AVAS，请给出3个算法及合计前的各自MIPS与内存。",
+    "required_facts": [
+      [
+        "AudioRestore",
+        [
+          "AudioRestore"
+        ]
+      ],
+      [
+        "AudioRestore算力",
+        [
+          "35 MIPS"
+        ]
+      ],
+      [
+        "SSVC",
+        [
+          "SSVC"
+        ]
+      ],
+      [
+        "SSVC算力",
+        [
+          "20 MIPS"
+        ]
+      ],
+      [
+        "ESE",
+        [
+          "ESE+AVAS"
+        ]
+      ],
+      [
+        "ESE算力",
+        [
+          "45 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-AUDIO-RESTORE",
+      "ALGO-SSVC-DEQ",
+      "ALGO-ESE-AVAS"
+    ]
+  },
+  {
+    "qid": "T4-06",
+    "tier": "Tier4_三诉求高密度复合",
+    "query": "运动轿跑要求：三维沉浸环绕声SS3D、车内加速模拟声浪+AVAS、以及车内前后排语音通话增强ICC，请列出3项算法的标准名、算力及功放最低通道。",
+    "required_facts": [
+      [
+        "SS3D",
+        [
+          "SpatialSurround 3D"
+        ]
+      ],
+      [
+        "SS3D算力",
+        [
+          "140 MIPS"
+        ]
+      ],
+      [
+        "ESE",
+        [
+          "ESE+AVAS"
+        ]
+      ],
+      [
+        "ESE算力",
+        [
+          "45 MIPS"
+        ]
+      ],
+      [
+        "ICC",
+        [
+          "In-Car Communication"
+        ]
+      ],
+      [
+        "ICC算力",
+        [
+          "85 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "ALGO-SS3D",
+      "ALGO-ESE-AVAS",
+      "ALGO-ICC"
+    ]
+  },
+  {
+    "qid": "T5-01",
+    "tier": "Tier5_跨表车型平台适配",
+    "query": "入门纯电轿车-E1(PLAT-ENTRY)能不能上主动路噪消除RNC？它的加速度计数量、前门低音下潜和DSP算力分别是多少？",
+    "required_facts": [
+      [
+        "平台",
+        [
+          "PLAT-ENTRY"
+        ]
+      ],
+      [
+        "DSP220",
+        [
+          "220 MIPS"
+        ]
+      ],
+      [
+        "加速度计0",
+        [
+          "0 pcs"
+        ]
+      ],
+      [
+        "低音60Hz",
+        [
+          "60 Hz"
+        ]
+      ],
+      [
+        "RNC算力",
+        [
+          "180 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "PLAT-ENTRY",
+      "ALGO-ACTIVENX-RNC"
+    ]
+  },
+  {
+    "qid": "T5-02",
+    "tier": "Tier5_跨表车型平台适配",
+    "query": "中高端SUV-M2(PLAT-MID)想上杜比全景声Dolby Atmos，它的功放通道数、DSP算力和喇叭配置离满血Atmos差在哪？",
+    "required_facts": [
+      [
+        "平台",
+        [
+          "PLAT-MID"
+        ]
+      ],
+      [
+        "12路功放",
+        [
+          "12 路"
+        ]
+      ],
+      [
+        "450MIPS",
+        [
+          "450 MIPS"
+        ]
+      ],
+      [
+        "Atmos需16路",
+        [
+          "16"
+        ]
+      ],
+      [
+        "缺天空喇叭",
+        [
+          "ROOF_HEIGHT"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "PLAT-MID",
+      "ALGO-DOLBY-ATMOS"
+    ]
+  },
+  {
+    "qid": "T5-03",
+    "tier": "Tier5_跨表车型平台适配",
+    "query": "旗舰豪华纯电-F3(PLAT-FLAGSHIP)同时跑杜比全景声、RNC路噪消除和SeatZone双区声区，硬件平台有多少功放通道、DSP算力和加速度计支撑？",
+    "required_facts": [
+      [
+        "平台",
+        [
+          "PLAT-FLAGSHIP"
+        ]
+      ],
+      [
+        "20路功放",
+        [
+          "20 路"
+        ]
+      ],
+      [
+        "900MIPS",
+        [
+          "900 MIPS"
+        ]
+      ],
+      [
+        "4颗加速度计",
+        [
+          "4 pcs"
+        ]
+      ],
+      [
+        "Atmos260",
+        [
+          "260 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "PLAT-FLAGSHIP",
+      "ALGO-DOLBY-ATMOS",
+      "ALGO-ACTIVENX-RNC"
+    ]
+  },
+  {
+    "qid": "T5-04",
+    "tier": "Tier5_跨表车型平台适配",
+    "query": "入门纯电轿车-E1(PLAT-ENTRY)的A2B延迟是2.5ms、座舱只有1颗麦，能否满足双向ICC车内对讲增强的延迟与麦克风要求？",
+    "required_facts": [
+      [
+        "平台",
+        [
+          "PLAT-ENTRY"
+        ]
+      ],
+      [
+        "A2B2.5ms",
+        [
+          "2.5 ms"
+        ]
+      ],
+      [
+        "麦1颗",
+        [
+          "1 pcs"
+        ]
+      ],
+      [
+        "ICC算法",
+        [
+          "In-Car Communication"
+        ]
+      ],
+      [
+        "ICC延迟2.0ms",
+        [
+          "2.0ms"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "PLAT-ENTRY",
+      "ALGO-ICC"
+    ]
+  },
+  {
+    "qid": "T5-05",
+    "tier": "Tier5_跨表车型平台适配",
+    "query": "中高端SUV-M2(PLAT-MID)适配虚拟音乐厅VirtualHall和SS3D环绕声，其喇叭角色和450 MIPS算力是否满足？",
+    "required_facts": [
+      [
+        "平台",
+        [
+          "PLAT-MID"
+        ]
+      ],
+      [
+        "450MIPS",
+        [
+          "450 MIPS"
+        ]
+      ],
+      [
+        "VV算法",
+        [
+          "VirtualHall"
+        ]
+      ],
+      [
+        "VV65MIPS",
+        [
+          "65 MIPS"
+        ]
+      ],
+      [
+        "SS3D140MIPS",
+        [
+          "140 MIPS"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "PLAT-MID",
+      "ALGO-VIRTUAL-HALL",
+      "ALGO-SS3D"
+    ]
+  },
+  {
+    "qid": "T5-06",
+    "tier": "Tier5_跨表车型平台适配",
+    "query": "旗舰豪华纯电-F3(PLAT-FLAGSHIP)的前门低音下潜、A2B延迟和误差麦克风数量是多少，能否满血跑ActiveNoiseX RNC？",
+    "required_facts": [
+      [
+        "平台",
+        [
+          "PLAT-FLAGSHIP"
+        ]
+      ],
+      [
+        "38Hz",
+        [
+          "38 Hz"
+        ]
+      ],
+      [
+        "1.0ms",
+        [
+          "1.0 ms"
+        ]
+      ],
+      [
+        "6颗麦",
+        [
+          "6 pcs"
+        ]
+      ],
+      [
+        "RNC算法",
+        [
+          "ActiveNoiseX RNC"
+        ]
+      ]
+    ],
+    "expected_targets": [
+      "PLAT-FLAGSHIP",
+      "ALGO-ACTIVENX-RNC"
+    ]
+  }
+]
