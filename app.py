@@ -55,6 +55,9 @@ ALGO_LIST: list[dict[str, Any]] = json.loads(
     (DEMO_DIR / "internal_algo_ontology.json").read_text(encoding="utf-8")
 )
 ALGO_DB: dict[str, dict[str, Any]] = {a["algo_id"]: a for a in ALGO_LIST}
+INCOMPLETE_SCENARIOS: list[dict[str, Any]] = json.loads(
+    (DEMO_DIR / "incomplete_oem_scenarios.json").read_text(encoding="utf-8")
+)
 
 
 def run_conversion_pipeline(
@@ -269,7 +272,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div id="tab-convert" class="tab-panel active">
     <div class="grid-2">
       <div class="card">
-        <h2>输入外部车企需求</h2>
+        <h2>输入外部车企需求（支持预制残缺场景 / 上传文件 / 自由输入）</h2>
+
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:6px;">
+            🎯 预制「对方残缺需求」模拟库（默认可直接选择并展示缺口）
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <select id="scenarioSelect" onchange="selectIncompleteScenario(this.value, true)" style="flex:1;padding:7px 10px;border:1px solid #f59e0b;border-radius:8px;font-size:13px;background:#fff;font-weight:600;"></select>
+            <button class="btn btn-outline btn-sm" onclick="runDemoFolder()">📦 跑4格式包</button>
+          </div>
+          <div id="scenarioPills" class="samples" style="margin:6px 0;"></div>
+          <div id="scenarioMeta" style="font-size:12px;color:#78350f;background:#fef3c7;border-radius:6px;padding:8px 10px;"></div>
+        </div>
+
         <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
           <strong>点击选择或拖拽车企需求文件到此处</strong>
           <span>支持 .xlsx（多Sheet+合并单元格）/ .docx / .csv / .reqif / .md / .txt / .json / .pdf</span>
@@ -277,16 +293,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
         </div>
         <div id="fileStatus" class="status-line" style="margin-bottom:10px;"></div>
 
-        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">或直接粘贴/输入车企原始需求（支持多行）：</label>
-        <textarea id="reqText" rows="5" placeholder="例如：希望新款纯电 SUV 在高速粗糙路面下胎噪和路面轰鸣明显降低，同时前排主副驾听导航和看视频互不打扰。"></textarea>
-
-        <div class="samples">
-          <span style="font-size:12px;color:var(--muted);align-self:center;">一键试跑样例：</span>
-          <button class="sample-chip" onclick="fillSample(0)">胎噪RNC + 双区声区</button>
-          <button class="sample-chip" onclick="fillSample(1)">无顶棚3D环绕 + 蓝牙修复</button>
-          <button class="sample-chip" onclick="fillSample(2)">6dB RNC但仅2颗加速度计</button>
-          <button class="sample-chip" onclick="runDemoFolder()">一键跑 4 种多格式样例包</button>
-        </div>
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">车企原始需求文本（选中上方残缺场景会自动填充，也可自由修改或粘贴多行）：</label>
+        <textarea id="reqText" rows="4" placeholder="例如：希望新款纯电 SUV 在高速粗糙路面下胎噪和路面轰鸣明显降低，同时前排主副驾听导航和看视频互不打扰。"></textarea>
 
         <div class="switch-box">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
@@ -441,6 +449,57 @@ function getLlmParams() {
     base_url: document.getElementById('llmUrl').value,
     model: document.getElementById('llmModel').value
   };
+}
+
+let incompleteScenarios = [];
+
+function renderIncompleteScenarios() {
+  const sel = document.getElementById('scenarioSelect');
+  sel.innerHTML = incompleteScenarios.map(s => `<option value="${esc(s.scenario_id)}">${esc(s.title)}</option>`).join('');
+  document.getElementById('scenarioPills').innerHTML = incompleteScenarios.map(s =>
+    `<button class="sample-chip" data-sid="${esc(s.scenario_id)}" onclick="selectIncompleteScenario('${esc(s.scenario_id)}', true)">${esc(s.scenario_id)} · ${esc(s.title.split('｜')[1]?.split('：')[0] || s.scenario_id)}</button>`
+  ).join('');
+}
+
+async function selectIncompleteScenario(sid, autoRun) {
+  const sc = incompleteScenarios.find(s => s.scenario_id === sid) || incompleteScenarios[0];
+  if (!sc) return;
+  document.getElementById('scenarioSelect').value = sc.scenario_id;
+  document.querySelectorAll('#scenarioPills .sample-chip').forEach(b => {
+    const active = b.dataset.sid === sc.scenario_id;
+    b.style.background = active ? '#2563eb' : '#f1f5f9';
+    b.style.color = active ? '#fff' : '#334155';
+    b.style.borderColor = active ? '#2563eb' : '#e2e8f0';
+  });
+  const tags = (sc.defect_tags || []).map(t => `<span class="tag" style="background:#fee2e2;color:#b91c1c;">缺口：${esc(t)}</span>`).join('');
+  document.getElementById('scenarioMeta').innerHTML =
+    `<div style="margin-bottom:4px;">${tags}</div><div><strong>本场景刻意残缺说明：</strong>${esc(sc.defect_summary)}</div>`;
+
+  if (sc.preset_file) {
+    document.getElementById('reqText').value = `[已选择预制多Sheet残缺Excel文件: ${sc.preset_file}]`;
+    document.getElementById('fileStatus').textContent = `预制残缺文件：${sc.preset_file}`;
+  } else {
+    document.getElementById('reqText').value = sc.text || '';
+    document.getElementById('fileStatus').textContent = '';
+  }
+
+  if (autoRun) {
+    setBusy(`正在演示预制残缺场景 [${sc.scenario_id}] 并自动定位对应内部需求缺失项...`);
+    try {
+      const resp = await fetch('/api/convert-scenario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario_id: sc.scenario_id, ...getLlmParams() })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || '转换失败');
+      renderResults(data);
+    } catch (e) {
+      document.getElementById('runStatus').textContent = '❌ 出错：' + e.message;
+    } finally {
+      document.getElementById('runBtn').disabled = false;
+    }
+  }
 }
 
 async function convertText() {
@@ -851,6 +910,13 @@ document.getElementById('fileInput').addEventListener('change', e => uploadFile(
 
   templateCatalog = await (await fetch('/api/templates')).json();
   renderTemplates();
+
+  incompleteScenarios = await (await fetch('/api/incomplete-scenarios')).json();
+  renderIncompleteScenarios();
+  if (incompleteScenarios.length > 0) {
+    // 默认自动选中并展示第 1 个残缺场景，打开页面即看完整效果
+    selectIncompleteScenario(incompleteScenarios[0].scenario_id, true);
+  }
 })();
 </script>
 </body>
@@ -899,6 +965,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self._send_json(load_ontology_payload())
         elif parsed.path == "/api/templates":
             self._send_json(TEMPLATE_CATALOG)
+        elif parsed.path == "/api/incomplete-scenarios":
+            self._send_json(INCOMPLETE_SCENARIOS)
         elif parsed.path == "/api/preset-template":
             qs = parse_qs(parsed.query)
             tpl_id = qs.get("template_id", ["sys2_internal"])[0]
@@ -933,6 +1001,32 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     }
                     for i, ln in enumerate(lines, 1)
                 ]
+                res = run_conversion_pipeline(
+                    inputs,
+                    use_llm=bool(body.get("use_llm")),
+                    api_key=body.get("api_key", ""),
+                    base_url=body.get("base_url", ""),
+                    model=body.get("model", ""),
+                )
+                self._send_json(res)
+            elif parsed.path == "/api/convert-scenario":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                sid = body.get("scenario_id", "INC-01")
+                sc = next((s for s in INCOMPLETE_SCENARIOS if s["scenario_id"] == sid), None)
+                if not sc:
+                    self._send_json({"error": f"找不到残缺场景: {sid}"}, status=404)
+                    return
+                if sc.get("preset_file"):
+                    inputs = load_requirements_from_path(ROOT_DIR / sc["preset_file"])
+                else:
+                    inputs = [
+                        {
+                            "input_id": sc["scenario_id"],
+                            "oem": sc["oem"],
+                            "text": sc["text"],
+                            "source_ref": f"预制残缺场景 ({sc['scenario_id']})",
+                        }
+                    ]
                 res = run_conversion_pipeline(
                     inputs,
                     use_llm=bool(body.get("use_llm")),
