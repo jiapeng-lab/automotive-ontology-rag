@@ -44,17 +44,34 @@ from export_templates import (  # noqa: E402
     build_preset_template_files,
     export_document,
 )
+from extraction_pipeline import extract_observable_stage1  # noqa: E402
 from input_loader import SUPPORTED_EXTS, load_requirements_from_path  # noqa: E402
 from llm_client import OpenAICompatClient  # noqa: E402
 from og_rag_adapted import OGRAGHypergraph, build_ontology_mapped_factual_blocks  # noqa: E402
 
-# 预加载内存超图与算法本体（零数据库，毫秒级响应）
-BLOCKS = build_ontology_mapped_factual_blocks()
-HYPERGRAPH = OGRAGHypergraph(BLOCKS)
-ALGO_LIST: list[dict[str, Any]] = json.loads(
-    (DEMO_DIR / "internal_algo_ontology.json").read_text(encoding="utf-8")
-)
-ALGO_DB: dict[str, dict[str, Any]] = {a["algo_id"]: a for a in ALGO_LIST}
+# 预加载内存超图与算法本体（零数据库，支持在线修改后毫秒级热重载）
+BLOCKS: list[dict[str, Any]] = []
+HYPERGRAPH: OGRAGHypergraph
+ALGO_LIST: list[dict[str, Any]] = []
+ALGO_DB: dict[str, dict[str, Any]] = {}
+
+
+def reload_ontology_in_memory() -> dict[str, int]:
+    global BLOCKS, HYPERGRAPH, ALGO_LIST, ALGO_DB
+    ALGO_LIST = json.loads(
+        (DEMO_DIR / "internal_algo_ontology.json").read_text(encoding="utf-8")
+    )
+    ALGO_DB = {a["algo_id"]: a for a in ALGO_LIST}
+    BLOCKS = build_ontology_mapped_factual_blocks()
+    HYPERGRAPH = OGRAGHypergraph(BLOCKS)
+    return {
+        "algo_count": len(ALGO_LIST),
+        "edge_count": len(HYPERGRAPH.edges),
+        "node_count": len(HYPERGRAPH.nodes),
+    }
+
+
+reload_ontology_in_memory()
 INCOMPLETE_SCENARIOS: list[dict[str, Any]] = json.loads(
     (DEMO_DIR / "incomplete_oem_scenarios.json").read_text(encoding="utf-8")
 )
@@ -79,12 +96,20 @@ def run_conversion_pipeline(
 
     outputs: list[dict[str, Any]] = []
     for inp in inputs:
-        clauses, clues, llm_extracted = extract_entities_with_llm_or_local(
-            inp["text"], client, ALGO_DB
+        # 阶段 1：可观察实体抽取（As-Is 现状 + To-Be 目标 + 原文证据质检 + 单位换算）
+        stage1 = extract_observable_stage1(inp["text"], client, ALGO_DB)
+        clauses = stage1["clauses"]
+        clues = stage1["clues"]
+        llm_hint = (
+            {"candidate_algo_ids": stage1["candidate_algo_ids"]}
+            if stage1.get("candidate_algo_ids")
+            else None
         )
+        # 阶段 2：OG-RAG 超图匹配
         matched_algos, traces = retrieve_algo_hyperedges_for_new_req(
-            inp["text"], clauses, HYPERGRAPH, ALGO_DB, llm_extracted
+            inp["text"], clauses, HYPERGRAPH, ALGO_DB, llm_hint
         )
+        # 阶段 3：槽位比对、内部需求展开与缺失项映射
         converted = convert_offline(
             inp.get("input_id", "REQ-01"),
             inp.get("oem", "车企输入"),
@@ -95,9 +120,8 @@ def run_conversion_pipeline(
         )
         if inp.get("source_ref"):
             converted["source_ref"] = inp["source_ref"]
+        converted["stage1_extraction"] = stage1
         converted["retrieval_traces"] = traces
-        if llm_extracted:
-            converted["llm_extracted_entities"] = llm_extracted
         llm_out = maybe_enhance_with_llm(converted, HYPERGRAPH, client)
         if llm_out:
             converted["llm_refined"] = llm_out
@@ -265,7 +289,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <button class="tab-btn active" onclick="switchTab('convert', this)">1. 外部需求 → 内部标准需求转换</button>
     <button class="tab-btn" onclick="switchTab('templates', this)">2. 预制文档结构模板库</button>
     <button class="tab-btn" onclick="switchTab('bench', this)">3. 传统切分 vs OG-RAG 30题对比</button>
-    <button class="tab-btn" onclick="switchTab('ontology', this)">4. 内部算法本体 & 超图浏览</button>
+    <button class="tab-btn" onclick="switchTab('ontology', this)">4. 本体规则编辑 & 超图观察</button>
   </div>
 
   <!-- TAB 1: 需求转换 -->
@@ -400,6 +424,21 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <div id="hgExplain" style="font-size:13px;color:#334155;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);"></div>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>✏️ 在线修改内部本体规则（修改后实时热重载超图，零重启）</span>
+        <span class="row">
+          <button class="btn btn-outline btn-sm" onclick="addNewAlgoDraft()">➕ 新增算法实体</button>
+          <button class="btn btn-primary btn-sm" onclick="saveOntologyEdits()">💾 保存并热重载超图</button>
+        </span>
+      </h2>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        直接修改任意算法的标准名、车企黑话别名（英文逗号分隔）、DSP 算力/内存、满血/降级喇叭拓扑或升级建议，点「保存并热重载超图」后立刻落盘到 <code>internal_algo_ontology.json</code> 并刷新内存超图与第 1 页转换规则。
+      </div>
+      <div id="ontoSaveStatus" class="status-line" style="margin-bottom:10px;"></div>
+      <div id="ontoEditor"></div>
     </div>
 
     <div class="card">
@@ -632,6 +671,49 @@ function renderResults(data) {
         </table>
       </div>` : '';
 
+    const s1 = item.stage1_extraction || {};
+    const clausesHtml = (s1.clauses || []).map((c, idx) => `<span class="tag" style="background:#f1f5f9;color:#334155;">子句${idx+1}: ${esc(c)}</span>`).join('');
+    const asIsHtml = (s1.as_is_hardware || []).map(h => {
+      const okTag = h.evidence_verified ? '<span style="color:var(--success)">✅原文核验</span>' : '<span style="color:var(--danger)">⚠️未核验</span>';
+      return `<div style="font-size:12px;margin:3px 0;">• <code>${esc(h.entity_type)}</code> <strong>${esc(h.name)}</strong> = <code>${esc(h.value ?? '')}${esc(h.unit || '')}</code> [${esc(h.state)}] · 原文证据：「${esc(h.evidence_span)}」 ${okTag}</div>`;
+    }).join('') || '<div style="font-size:12px;color:var(--muted);">（原文未声明任何已有硬件现状）</div>';
+    const toBeHtml = (s1.to_be_targets || []).map(t => {
+      const okTag = t.evidence_verified ? '<span style="color:var(--success)">✅原文核验</span>' : '<span style="color:var(--danger)">⚠️未核验</span>';
+      return `<div style="font-size:12px;margin:3px 0;">• <strong>${esc(t.metric)}</strong> <code>${esc(t.operator)} ${esc(t.value)}${esc(t.unit || '')}</code>（工况: ${esc(t.condition || '-')}） · 原文证据：「${esc(t.evidence_span)}」 ${okTag}</div>`;
+    }).join('') || '<div style="font-size:12px;color:var(--muted);">（原文未给出显式量化指标，将按本体默认口径并触发待澄清）</div>';
+    const unitHtml = (s1.unit_normalizations || []).length
+      ? `<div style="font-size:12px;color:#1d4ed8;margin-top:4px;">🔄 单位自动换算：${s1.unit_normalizations.map(u => `<code>${esc(u)}</code>`).join(' · ')}</div>`
+      : '';
+    const rejHtml = (s1.rejected_hallucinations || []).length
+      ? `<div style="font-size:12px;color:#b91c1c;margin-top:4px;">🛡️ 质检闸门拦截了 ${s1.rejected_hallucinations.length} 条原文不存在的疑似幻觉抽取！</div>`
+      : '';
+
+    const s2Rows = (item.retrieval_traces || []).map(tr =>
+      `<tr><td>${esc(tr.clause)}</td><td><code>${esc((tr.selected_edges || []).join(', ') || '-')}</code></td><td><strong>${esc((tr.matched_algos || []).join(', ') || '无')}</strong></td></tr>`
+    ).join('');
+
+    const pipelineTraceHtml = `
+      <details style="margin:8px 0 10px;border:1px solid #bfdbfe;border-radius:8px;background:#f8fbff;padding:8px 12px;">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#1e40af;">
+          🔎 透视 3 步抽取与超图匹配过程（① 拆句/现状目标/证据质检 → ② OG-RAG 超边召回 → ③ 槽位算缺口）
+        </summary>
+        <div style="margin-top:10px;display:grid;gap:10px;">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;">
+            <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">① 阶段 1：实体抽取 + 防幻觉原文质检（${esc(s1.extractor_mode || '本地抽取')}）</div>
+            <div style="margin-bottom:6px;">${clausesHtml}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="background:#f8fafc;padding:6px 8px;border-radius:6px;"><strong>现状 As-Is（车企已有硬件）：</strong>${asIsHtml}</div>
+              <div style="background:#f8fafc;padding:6px 8px;border-radius:6px;"><strong>目标 To-Be（车企期望指标）：</strong>${toBeHtml}</div>
+            </div>
+            ${unitHtml}${rejHtml}
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;">
+            <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">② 阶段 2：OG-RAG 超图匹配轨迹（子句 → 贪心集合覆盖超边 → 锁定内部算法）</div>
+            <table style="margin:4px 0;"><thead><tr><th>拆分后的原子子句</th><th>OG-RAG 召回的最小超边集合</th><th>确认命中的内部算法</th></tr></thead><tbody>${s2Rows}</tbody></table>
+          </div>
+        </div>
+      </details>`;
+
     const llm = item.llm_refined
       ? `<div class="llm-box"><strong>✨ 大模型润色版内部需求：</strong>\n${esc(item.llm_refined)}</div>`
       : '';
@@ -647,7 +729,8 @@ function renderResults(data) {
           <strong>车企原文：</strong>${esc(item.raw_requirement)}
           <div style="margin-top:4px;font-size:12px;color:var(--muted);">拆解统计：共 ${rs.total_internal_reqs || 0} 条内部需求（🟢就绪 ${rs.ready || 0} · 🟡缺信息 ${rs.missing_info || 0} · 🔴冲突 ${rs.conflict_gap || 0}）</div>
         </div>
-        ${rows ? `<table><thead><tr><th>内部ID</th><th>就绪状态</th><th>归属模块</th><th>转换后的内部标准需求与约束</th><th>本条缺失项 / 阻塞点</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:13px;color:var(--muted);">未匹配到内部算法条目，建议扩充本体词典。</div>'}
+        ${pipelineTraceHtml}
+        ${rows ? `<table><thead><tr><th>内部ID</th><th>就绪状态</th><th>归属模块</th><th>转换后的内部标准需求与约束</th><th>本条缺失项 / 阻塞点</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:13px;color:var(--muted);">未匹配到内部算法条目，建议在「标签 4」补充本体别名或新增算法实体。</div>'}
         ${missingTable}
         ${llm}
       </div>`;
@@ -833,8 +916,92 @@ function drawHypergraphSvg(algoId) {
       : ` 当前示例车型存在 <strong style="color:var(--danger)">${missCount} 个红色缺口节点</strong> → 自动触发降级模式：<strong>${esc(algo.degraded_mode_name)}</strong>。`);
 }
 
+function renderOntologyEditor() {
+  if (!ontologyData) return;
+  const ed = document.getElementById('ontoEditor');
+  if (!ed) return;
+  ed.innerHTML = ontologyData.algorithms.map((a, idx) => `
+    <details style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fcfdff;" ${idx === 0 ? '' : ''}>
+      <summary style="cursor:pointer;font-weight:600;font-size:13.5px;">
+        <span class="tag tag-blue">${esc(a.algo_id)}</span>
+        <span>${esc(a.standard_name)}</span>
+        <span style="color:var(--muted);font-weight:400;font-size:12px;margin-left:8px;">(${a.dsp_mips} MIPS / ${a.dsp_ram_mb} MB / ${(a.oem_aliases || []).length}个别名)</span>
+      </summary>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12px;">
+        <div><label><strong>算法ID</strong></label><input type="text" data-idx="${idx}" data-field="algo_id" value="${esc(a.algo_id)}" /></div>
+        <div><label><strong>内部标准名称</strong></label><input type="text" data-idx="${idx}" data-field="standard_name" value="${esc(a.standard_name)}" /></div>
+        <div style="grid-column:span 2;"><label><strong>车企黑话别名（英文逗号分隔）</strong></label><input type="text" data-idx="${idx}" data-field="oem_aliases" value="${esc((a.oem_aliases || []).join(', '))}" /></div>
+        <div><label><strong>DSP算力 (MIPS)</strong></label><input type="text" data-idx="${idx}" data-field="dsp_mips" value="${esc(a.dsp_mips)}" /></div>
+        <div><label><strong>DSP内存 (MB)</strong></label><input type="text" data-idx="${idx}" data-field="dsp_ram_mb" value="${esc(a.dsp_ram_mb)}" /></div>
+        <div><label><strong>满血必备喇叭角色（逗号分隔）</strong></label><input type="text" data-idx="${idx}" data-field="required_speakers_full" value="${esc((a.required_speakers_full || []).join(', '))}" /></div>
+        <div><label><strong>降级最低喇叭角色（逗号分隔）</strong></label><input type="text" data-idx="${idx}" data-field="required_speakers_degraded" value="${esc((a.required_speakers_degraded || []).join(', '))}" /></div>
+        <div><label><strong>降级适配模式名称</strong></label><input type="text" data-idx="${idx}" data-field="degraded_mode_name" value="${esc(a.degraded_mode_name || '')}" /></div>
+        <div><label><strong>最低独立功放通道</strong></label><input type="text" data-idx="${idx}" data-field="min_independent_amp_channels" value="${esc(a.min_independent_amp_channels || 4)}" /></div>
+        <div style="grid-column:span 2;"><label><strong>工程升级建议</strong></label><input type="text" data-idx="${idx}" data-field="upgrade_suggestion" value="${esc(a.upgrade_suggestion || '')}" /></div>
+      </div>
+    </details>
+  `).join('');
+}
+
+function addNewAlgoDraft() {
+  if (!ontologyData) return;
+  const n = ontologyData.algorithms.length + 1;
+  ontologyData.algorithms.push({
+    algo_id: `ALGO-CUSTOM-0${n}`,
+    standard_name: "新自定义车载算法（请修改名称）",
+    oem_aliases: ["自定义黑话1", "自定义黑话2"],
+    dsp_mips: 50,
+    dsp_ram_mb: 0.4,
+    min_independent_amp_channels: 4,
+    required_speakers_full: ["FRONT_WOOFER", "REAR_COAX"],
+    required_speakers_degraded: ["FRONT_WOOFER"],
+    degraded_mode_name: "基础降级模式",
+    degraded_explanation: "缺少部分扬声器时自动切换为基础模式。",
+    upgrade_suggestion: "按实际工程规格补充升级建议。",
+    sensor_constraints: []
+  });
+  renderOntologyEditor();
+  document.getElementById('ontoSaveStatus').textContent = '📝 已新增一条草稿，请展开编辑后点击「💾 保存并热重载超图」。';
+}
+
+async function saveOntologyEdits() {
+  if (!ontologyData) return;
+  const updated = JSON.parse(JSON.stringify(ontologyData.algorithms));
+  document.querySelectorAll('#ontoEditor input[data-idx]').forEach(inp => {
+    const idx = parseInt(inp.dataset.idx, 10);
+    const f = inp.dataset.field;
+    const v = inp.value.trim();
+    if (f === 'oem_aliases' || f === 'required_speakers_full' || f === 'required_speakers_degraded') {
+      updated[idx][f] = v.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+    } else if (f === 'dsp_mips' || f === 'dsp_ram_mb' || f === 'min_independent_amp_channels') {
+      updated[idx][f] = parseFloat(v) || 0;
+    } else {
+      updated[idx][f] = v;
+    }
+  });
+  document.getElementById('ontoSaveStatus').textContent = '⏳ 正在保存本体并热重载 OG-RAG 内存超图...';
+  try {
+    const resp = await fetch('/api/ontology/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ algorithms: updated })
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || '保存失败');
+    ontologyData = await (await fetch('/api/ontology')).json();
+    document.getElementById('algoPicker').innerHTML = '';
+    renderOntology();
+    renderOntologyEditor();
+    document.getElementById('ontoSaveStatus').textContent =
+      `✅ 已保存并热重载超图！当前 ${res.algo_count} 个算法 · ${res.edge_count} 条超边 · ${res.node_count} 个超节点（第 1 页转换规则已即时生效）。`;
+  } catch (e) {
+    document.getElementById('ontoSaveStatus').textContent = '❌ 保存失败：' + e.message;
+  }
+}
+
 function renderOntology() {
   if (!ontologyData) return;
+  renderOntologyEditor();
   // 渲染左侧交互式算法选择按钮
   const picker = document.getElementById('algoPicker');
   if (picker && !picker.innerHTML) {
@@ -1073,6 +1240,21 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     model=qs.get("model", [""])[0],
                 )
                 self._send_json(res)
+            elif parsed.path == "/api/ontology/save":
+                body = json.loads(self._read_body().decode("utf-8"))
+                algos = body.get("algorithms")
+                if not isinstance(algos, list) or not algos:
+                    self._send_json({"error": "algorithms 必须为非空列表"}, status=400)
+                    return
+                for a in algos:
+                    if not a.get("algo_id") or not a.get("standard_name"):
+                        self._send_json({"error": "每条算法必须包含 algo_id 和 standard_name"}, status=400)
+                        return
+                (DEMO_DIR / "internal_algo_ontology.json").write_text(
+                    json.dumps(algos, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+                stats = reload_ontology_in_memory()
+                self._send_json({"ok": True, **stats})
             elif parsed.path == "/api/export":
                 body = json.loads(self._read_body().decode("utf-8"))
                 items = body.get("items") or []
