@@ -69,7 +69,34 @@ python3 scripts/download_papers.py
 
 ---
 
-## 四、防密钥泄漏规范
+## 四、核心参考论文、链接与代码映射
+
+> 详细对比笔记见 [papers/README_本体论与图RAG论文索引与新方案调研.md](./papers/README_本体论与图RAG论文索引与新方案调研.md)；运行 `python3 scripts/download_papers.py` 可一键将以下 11 篇论文 PDF 下载到本地 `papers/` 目录。
+
+### 1. 本项目直接对齐的核心论文（4 篇）
+
+| 论文 / 框架 | 机构与发表 | 原文与 PDF 链接 | 本项目借鉴的做法与对应代码 |
+| :--- | :--- | :--- | :--- |
+| **OG-RAG**: *Ontology-Grounded Retrieval-Augmented Generation for Large Language Models* | Microsoft Research, EMNLP 2025 | [arXiv:2412.15235](https://arxiv.org/abs/2412.15235) · [PDF](https://arxiv.org/pdf/2412.15235.pdf) | **核心主干**：领域本体 + `FLATTEN` 展平超图（Alg.1）+ 双通道召回 $N_S \cup N_V$ 与贪心集合覆盖（Alg.2），零数据库。见 [og_rag_adapted.py](./audio_algo_adaptation_demo/og_rag_adapted.py)、[run_full_benchmark.py](./benchmark_dataset_eval/run_full_benchmark.py) |
+| **GraphRAG**: *From Local to Global: A Graph RAG Approach to Query-Focused Summarization* | Microsoft Research, 2024 | [arXiv:2404.16130](https://arxiv.org/abs/2404.16130) · [PDF](https://arxiv.org/pdf/2404.16130.pdf) | 图结构索引与 Local/Global 分层 sensemaking 基础思想（含后续微软官方演进 **LazyGraphRAG** 与 **DRIFT Search**） |
+| **KAG**: *Boosting LLMs in Professional Domains via Knowledge Augmented Generation* | 蚂蚁集团, WWW 2025 | [arXiv:2409.13731](https://arxiv.org/abs/2409.13731) · [PDF](https://arxiv.org/pdf/2409.13731.pdf) | 领域概念本体 + **确定性符号/规则计算层**（算硬指标 Gap、DSP 总算力与功放通道总账，不靠 LLM 猜数字）。见 [run_adaptation_check.py](./audio_algo_adaptation_demo/run_adaptation_check.py)、[run_mapper.py](./entity_model_mvp/run_mapper.py) |
+| **OMD-GraphRAG**: *Enhancing GraphRAG with Ontology-Guided Extraction, Multi-Dimensional Clustering and Dual-Channel Fusion* | 2026.03 | [arXiv:2603.25152](https://arxiv.org/abs/2603.25152) · [PDF](https://arxiv.org/pdf/2603.25152.pdf) | **本体引导抽取**（入口强 Schema 约束，消除实体类型漂移）。见 [convert_requirement.py](./audio_algo_adaptation_demo/convert_requirement.py) |
+
+### 2. 其他延伸参考前沿论文（2024–2026，7 篇）
+
+| 论文 / 框架 | 关键方向 | 原文与 PDF 链接 | 核心亮点 |
+| :--- | :--- | :--- | :--- |
+| **HyperGraphRAG** | 多元关系超图 | [arXiv:2503.21322](https://arxiv.org/abs/2503.21322) · [PDF](https://arxiv.org/pdf/2503.21322.pdf) | 用超边直接表达 $n$ 元绑定事实（突破二元三元组限制），适合“车型+喇叭+参数+工况”工程文档 |
+| **HippoRAG 2** (*From RAG to Memory*) | 类脑记忆与 PPR | [arXiv:2502.14802](https://arxiv.org/abs/2502.14802) · [PDF](https://arxiv.org/pdf/2502.14802.pdf) | 保留原文段落节点 + 个性化 PageRank，兼顾简单事实查找与跨文档多跳联想 |
+| **Zep / Graphiti** | 双时态动态更新 | [arXiv:2501.13956](https://arxiv.org/abs/2501.13956) · [PDF](https://arxiv.org/pdf/2501.13956.pdf) | 双时态知识图谱（生效时间 + 入库时间），支持旧规格失效隔离（借鉴于 [internal_product_specs.json](./entity_model_mvp/data/internal_product_specs.json) 的 `active/deprecated` 字段） |
+| **LightRAG** | 轻量双层图检索 | [arXiv:2410.05779](https://arxiv.org/abs/2410.05779) · [PDF](https://arxiv.org/pdf/2410.05779.pdf) | 轻量 Local/Global 双层检索与增量更新，工程基线友好 |
+| **NodeRAG** | 异构节点图优化 | [arXiv:2504.11544](https://arxiv.org/abs/2504.11544) · [PDF](https://arxiv.org/pdf/2504.11544.pdf) | 显式区分异构节点类型，降低建库存储开销同时提升多跳推理 |
+| **LinearRAG** | 低成本线性三图 | [arXiv:2510.10114](https://arxiv.org/abs/2510.10114) · [PDF](https://arxiv.org/pdf/2510.10114.pdf) | ICLR 2026，绕过昂贵关系抽取的线性复杂度 Tri-Graph 架构 |
+| **Graph-R1** | Agentic 图检索 | [arXiv:2507.21892](https://arxiv.org/abs/2507.21892) · [PDF](https://arxiv.org/pdf/2507.21892.pdf) | 端到端强化学习驱动的多轮 Agentic GraphRAG 证据核验 |
+
+---
+
+## 五、防密钥泄漏规范
 
 - 所有密钥只放本地 `.env` 或系统环境变量，严禁写入代码或提交到 Git；
 - 仓库已内置提交前检查脚本 [scripts/check_secrets.py](./scripts/check_secrets.py)（并在本地挂入 `.git/hooks/pre-commit`），每次 `git commit` 自动拦截疑似 API Key、Token 或 `.env` 文件。
