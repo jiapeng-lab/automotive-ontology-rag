@@ -18,9 +18,12 @@
 │   ├── input_oem_tables/            #   模拟车企 3 张输入表（喇叭清单 / 硬件传感 / 算法需求）
 │   ├── sample_multi_format_inputs/  #   4 种车企多格式样例（.xlsx 多Sheet合并单元格 / .docx / .reqif / .md）
 │   ├── input_loader.py              #   零依赖多格式解析器（.xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf/目录批量）
-│   ├── internal_algo_ontology.json  #   内部音响算法本体知识（标准名/别名/满血与降级拓扑/算力）
+│   ├── extraction_pipeline.py       #   可观察 3 步抽取引擎（As-Is/To-Be 分离 + 原文证据质检 + 单位自动换算）
+│   ├── export_templates.py          #   5 套预制结构文档导出引擎（真 .xlsx / 真 .docx / .reqif / .csv / .md / .json）
+│   ├── incomplete_oem_scenarios.json#   6 套预制「对方残缺需求」演示场景（前端默认可选）
+│   ├── internal_algo_ontology.json  #   内部音响算法本体知识（支持网页在线修改并热重载超图）
 │   ├── og_rag_adapted.py            #   严格对齐微软 OG-RAG 论文 Algorithm 1 & 2 的超图实现
-│   ├── convert_requirement.py       #   输入任意文件/目录/文本 -> 内部标准需求 + 待澄清项（离线/DeepSeek/vLLM）
+│   ├── convert_requirement.py       #   输入任意文件/目录/文本 -> 内部标准需求 + 缺失项精确映射（离线/DeepSeek/vLLM）
 │   ├── run_adaptation_check.py      #   三表联动适配度 + DSP 总算力与功放通道系统级核算
 │   ├── benchmark_chunk_vs_ograg.py  #   8 题快速 A/B 对比脚本
 │   ├── llm_client.py                #   零依赖 OpenAI 兼容客户端（适配 DeepSeek / 内网 Qwen / Ollama）
@@ -35,7 +38,7 @@
 ├── entity_model_mvp/                # 通用车规需求映射 V0.1 实体模型骨架（含版本隔离与规则核验）
 ├── papers/                          # 11 篇本体论/图 RAG 论文调研索引（PDF 可用 scripts/download_papers.py 一键下载）
 ├── real_requirements_refs/          # 公开行业真实需求与本体参考（Android 14 AAOS 130 条需求、COVESA VSS）
-└── scripts/                         # 仓库维护工具（密钥泄漏扫描、论文一键下载）
+└── scripts/                         # 仓库维护工具（密钥泄漏扫描、论文一键下载、8格式测试文件生成）
 ```
 
 ---
@@ -54,13 +57,16 @@
 
 ## 三、快速运行（纯 Python 3 标准库，零外部依赖）
 
-### 方式 A：图形化 Web 工作台（最易用，推荐直接给同事/Mentor 演示）
+### 方式 A：图形化 Web 工作台（最易用，按「建超图 → 生产需求」两大步组织）
 ```bash
 # 命令行一键启动（自动打开浏览器 http://127.0.0.1:8765）：
 python3 app.py
 ```
 - 或直接在文件夹里双击 **`启动工具.command`**（macOS）/ **`启动工具.bat`**（Windows）。
-- 网页内支持**拖拽上传 `.xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf` 文件**、一键试跑样例、一键导出 Excel (`.csv`) / 复制 Markdown、可视化查看 30 题 A/B 对比与本体超图，并可随时勾选切换 DeepSeek / 公司内网自部署模型。
+- **两大核心步骤 + 完整溯源能力**：
+  1. **第一步：内部资料 → 建立超图（OG-PREPROCESS）**：拖拽上传内部规格文档增量入图、可视化查看 SVG 超图拓扑、在线修改算法本体并零重启热重载；
+  2. **第二步：通过超图 → 生产内部需求（OG-RETRIEVE）**：内置 6 套「对方残缺需求」模拟场景默认可选、支持拖入 8 种格式外部文件、原文蓝绿证据高亮、4 步流程可视进度条、每条内部需求与缺失项均可一键弹窗回溯「📄 外部原文」与「📘 内部本体依据」，并按 5 套预制结构模板一键导出真 `.xlsx` / `.docx` / `.reqif`；
+  3. **企业内网使用**：真实脱敏数据统一放本地 `private_data/`（已被 `.gitignore` 永久忽略），模型配置在 `.env` 中切换为内网 `vLLM (Qwen/DeepSeek)` 或本地 `Ollama` 即可零改代码运行。
 
 ### 方式 B：命令行批量运行
 ```bash
