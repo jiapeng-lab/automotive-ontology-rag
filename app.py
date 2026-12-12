@@ -1,0 +1,711 @@
+#!/usr/bin/env python3
+"""
+零依赖本地 Web 可视化工作台（纯 Python 3 标准库，无需安装 Flask / Streamlit / Node）。
+一键启动：
+    python3 app.py
+自动打开浏览器访问 http://127.0.0.1:8765，支持：
+1. 拖拽上传任意车企需求文件（.xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf）或直接粘贴文本 -> 实时转换为内部标准工程需求
+2. 一键导出 Excel (.csv) 与 Markdown 评审单
+3. 可视化查看「传统切分 vs OG-RAG」30 题量化对比与 DeepSeek 端到端对照
+4. 可视化浏览内部算法本体与 OG-RAG 展平超图结构
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import sys
+import tempfile
+import threading
+import webbrowser
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, unquote, urlparse
+
+ROOT_DIR = Path(__file__).resolve().parent
+DEMO_DIR = ROOT_DIR / "audio_algo_adaptation_demo"
+BENCH_DIR = ROOT_DIR / "benchmark_dataset_eval"
+
+sys.path.insert(0, str(DEMO_DIR))
+from convert_requirement import (  # noqa: E402
+    convert_offline,
+    extract_entities_with_llm_or_local,
+    maybe_enhance_with_llm,
+    render_markdown,
+    retrieve_algo_hyperedges_for_new_req,
+)
+from input_loader import SUPPORTED_EXTS, load_requirements_from_path  # noqa: E402
+from llm_client import OpenAICompatClient  # noqa: E402
+from og_rag_adapted import OGRAGHypergraph, build_ontology_mapped_factual_blocks  # noqa: E402
+
+# 预加载内存超图与算法本体（零数据库，毫秒级响应）
+BLOCKS = build_ontology_mapped_factual_blocks()
+HYPERGRAPH = OGRAGHypergraph(BLOCKS)
+ALGO_LIST: list[dict[str, Any]] = json.loads(
+    (DEMO_DIR / "internal_algo_ontology.json").read_text(encoding="utf-8")
+)
+ALGO_DB: dict[str, dict[str, Any]] = {a["algo_id"]: a for a in ALGO_LIST}
+
+
+def run_conversion_pipeline(
+    inputs: list[dict[str, str]],
+    use_llm: bool = False,
+    api_key: str = "",
+    base_url: str = "",
+    model: str = "",
+) -> dict[str, Any]:
+    client = OpenAICompatClient(DEMO_DIR)
+    if api_key.strip():
+        client.api_key = api_key.strip()
+    if base_url.strip():
+        client.base_url = base_url.strip().rstrip("/")
+    if model.strip():
+        client.model = model.strip()
+    if not use_llm:
+        client.api_key = ""
+
+    outputs: list[dict[str, Any]] = []
+    for inp in inputs:
+        clauses, clues, llm_extracted = extract_entities_with_llm_or_local(
+            inp["text"], client, ALGO_DB
+        )
+        matched_algos, traces = retrieve_algo_hyperedges_for_new_req(
+            inp["text"], clauses, HYPERGRAPH, ALGO_DB, llm_extracted
+        )
+        converted = convert_offline(
+            inp.get("input_id", "REQ-01"),
+            inp.get("oem", "车企输入"),
+            inp["text"],
+            matched_algos,
+            HYPERGRAPH,
+            clues,
+        )
+        if inp.get("source_ref"):
+            converted["source_ref"] = inp["source_ref"]
+        converted["retrieval_traces"] = traces
+        if llm_extracted:
+            converted["llm_extracted_entities"] = llm_extracted
+        llm_out = maybe_enhance_with_llm(converted, HYPERGRAPH, client)
+        if llm_out:
+            converted["llm_refined"] = llm_out
+        outputs.append(converted)
+
+    md_text = render_markdown(outputs, client)
+
+    # 生成 UTF-8 BOM CSV 供前端一键下载
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(
+        [
+            "车企需求ID", "车企来源", "来源文件位置", "车企原始需求", "内部需求ID",
+            "归属模块", "转换后的内部标准需求", "量化指标与约束",
+            "隐含硬件与喇叭依赖", "工程建议", "待澄清项_OpenPoints", "本体溯源",
+        ]
+    )
+    for item in outputs:
+        op_str = " | ".join(item["open_points"])
+        for r in item["internal_requirements"]:
+            w.writerow(
+                [
+                    item["input_id"],
+                    item["oem"],
+                    item.get("source_ref", ""),
+                    item["raw_requirement"],
+                    r["internal_req_id"],
+                    r["module"],
+                    r["standard_requirement"],
+                    r["quantified_constraints"],
+                    r["hardware_dependencies"],
+                    r["engineering_note"],
+                    op_str,
+                    r["ontology_source"],
+                ]
+            )
+    csv_text = "\ufeff" + buf.getvalue()
+
+    return {
+        "mode": f"LLM 增强 ({client.model})" if client.enabled else "离线确定性模式 (零 API)",
+        "count": len(outputs),
+        "items": outputs,
+        "markdown": md_text,
+        "csv": csv_text,
+    }
+
+
+def load_benchmark_payload() -> dict[str, Any]:
+    report_path = BENCH_DIR / "output" / "benchmark_30_report.md"
+    e2e_path = BENCH_DIR / "output" / "end2end_deepseek_comparison.md"
+    csv_path = BENCH_DIR / "output" / "benchmark_30_results_Excel可打开.csv"
+    rows: list[dict[str, str]] = []
+    if csv_path.exists():
+        with csv_path.open("r", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+    return {
+        "report_md": report_path.read_text(encoding="utf-8") if report_path.exists() else "",
+        "e2e_md": e2e_path.read_text(encoding="utf-8") if e2e_path.exists() else "",
+        "rows": rows,
+    }
+
+
+def load_ontology_payload() -> dict[str, Any]:
+    edges = [
+        {
+            "edge_id": e.edge_id,
+            "source": e.source,
+            "node_count": len(e.nodes),
+            "fact_dict": e.to_dict_fact(),
+        }
+        for e in HYPERGRAPH.edges.values()
+    ]
+    return {
+        "algo_count": len(ALGO_LIST),
+        "edge_count": len(HYPERGRAPH.edges),
+        "node_count": len(HYPERGRAPH.nodes),
+        "algorithms": ALGO_LIST,
+        "hyperedges": edges,
+    }
+
+
+HTML_PAGE = r"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>车载本体论 RAG · 需求转换与适配评估工作台</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #ffffff; --text: #1b2430; --muted: #5f6c7b;
+    --primary: #2563eb; --primary-hover: #1d4ed8; --border: #e2e8f0;
+    --success: #059669; --warn: #d97706; --danger: #dc2626; --soft: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header .sub { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.16); color: #e2e8f0; }
+  .container { max-width: 1220px; margin: 22px auto; padding: 0 18px 40px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+  .tab-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all .15s; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .dropzone { border: 2px dashed #93c5fd; background: #f8fbff; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all .15s; margin-bottom: 14px; }
+  .dropzone:hover, .dropzone.drag { background: #eff6ff; border-color: var(--primary); }
+  .dropzone strong { display: block; color: var(--primary); font-size: 14px; margin-bottom: 4px; }
+  .dropzone span { font-size: 12px; color: var(--muted); }
+  textarea, input[type="text"], input[type="password"] { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; }
+  textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+  .btn { border: none; border-radius: 8px; padding: 9px 16px; font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .samples { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .sample-chip { font-size: 12px; background: #f1f5f9; border: 1px solid var(--border); color: #334155; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .sample-chip:hover { background: #e0e7ff; border-color: #93c5fd; color: #1e40af; }
+  .switch-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: 13px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-right: 6px; margin-bottom: 4px; }
+  .tag-blue { background: #dbeafe; color: #1d4ed8; }
+  .tag-amber { background: #fef3c7; color: #b45309; }
+  .tag-green { background: #d1fae5; color: #047857; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; font-weight: 600; color: #334155; }
+  .open-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 13px; }
+  .open-box ul { margin: 6px 0 0 18px; padding: 0; }
+  .llm-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 12px 14px; margin-top: 12px; font-size: 13px; white-space: pre-wrap; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi .label { font-size: 13px; color: var(--muted); }
+  .kpi .val { font-size: 28px; font-weight: 700; color: var(--primary); margin: 4px 0; }
+  .kpi .diff { font-size: 12px; color: var(--success); font-weight: 600; }
+  pre.code { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+  .status-line { font-size: 13px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>车载本体论 RAG · 需求转换与适配评估工作台</h1>
+    <div class="sub">零数据库 · 微软 OG-RAG 实体超图 + KAG 规则核验 · 支持 .xlsx / .docx / .csv / .reqif / .md / .pdf</div>
+  </div>
+  <div class="row">
+    <span class="pill" id="envBadge">加载中...</span>
+    <span class="pill">本地离线可运行</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('convert', this)">1. 外部需求 → 内部标准需求转换</button>
+    <button class="tab-btn" onclick="switchTab('bench', this)">2. 传统切分 vs OG-RAG 30题对比</button>
+    <button class="tab-btn" onclick="switchTab('ontology', this)">3. 内部算法本体 & 超图浏览</button>
+  </div>
+
+  <!-- TAB 1: 需求转换 -->
+  <div id="tab-convert" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>输入外部车企需求</h2>
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <strong>点击选择或拖拽车企需求文件到此处</strong>
+          <span>支持 .xlsx（多Sheet+合并单元格）/ .docx / .csv / .reqif / .md / .txt / .json / .pdf</span>
+          <input type="file" id="fileInput" style="display:none" accept=".xlsx,.docx,.csv,.reqif,.xml,.md,.txt,.json,.pdf" />
+        </div>
+        <div id="fileStatus" class="status-line" style="margin-bottom:10px;"></div>
+
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">或直接粘贴/输入车企原始需求（支持多行）：</label>
+        <textarea id="reqText" rows="5" placeholder="例如：希望新款纯电 SUV 在高速粗糙路面下胎噪和路面轰鸣明显降低，同时前排主副驾听导航和看视频互不打扰。"></textarea>
+
+        <div class="samples">
+          <span style="font-size:12px;color:var(--muted);align-self:center;">一键试跑样例：</span>
+          <button class="sample-chip" onclick="fillSample(0)">胎噪RNC + 双区声区</button>
+          <button class="sample-chip" onclick="fillSample(1)">无顶棚3D环绕 + 蓝牙修复</button>
+          <button class="sample-chip" onclick="fillSample(2)">6dB RNC但仅2颗加速度计</button>
+          <button class="sample-chip" onclick="runDemoFolder()">一键跑 4 种多格式样例包</button>
+        </div>
+
+        <div class="switch-box">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+            <input type="checkbox" id="useLlm" onchange="toggleLlmCfg()" />
+            开启大模型增强（DeepSeek / 内网自部署 Qwen / Ollama）
+          </label>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">不勾选则走零 API 离线确定性模式（毫秒级出结果）；勾选后默认读取本机环境变量或下方临时配置（仅存本次请求内存）。</div>
+          <div id="llmCfg" style="display:none;margin-top:10px;display:none;">
+            <input type="text" id="llmUrl" placeholder="Base URL（默认 https://api.deepseek.com/v1 或内网 vLLM 地址）" style="margin-bottom:6px;" />
+            <input type="text" id="llmModel" placeholder="模型名（默认 deepseek-chat 或 Qwen2.5-72B-Instruct）" style="margin-bottom:6px;" />
+            <input type="password" id="llmKey" placeholder="API Key（留空则自动读取本机环境变量 DEEPSEEK_API_KEY / .env）" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-primary" id="runBtn" onclick="convertText()">🚀 转换成内部标准需求</button>
+          <button class="btn btn-outline" onclick="clearInput()">清空</button>
+        </div>
+        <div id="runStatus" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>转换结果（内部工程需求 + 待澄清清单）</span>
+          <span class="row" id="exportBtns" style="display:none;">
+            <button class="btn btn-outline btn-sm" onclick="downloadCsv()">⬇️ 导出 Excel (.csv)</button>
+            <button class="btn btn-outline btn-sm" onclick="copyMarkdown()">📋 复制 Markdown</button>
+          </span>
+        </h2>
+        <div id="resultArea" style="color:var(--muted);font-size:14px;">
+          在左侧上传一个车企 Excel / Word / ReqIF 文件，或点击上方的「一键试跑样例」，即可实时查看转换结果。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: A/B 评测 -->
+  <div id="tab-bench" class="tab-panel">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">关键事实平均召回率（30题 / 同等字数）</div>
+        <div class="val">96.2%</div>
+        <div class="diff">vs 传统 400字切分 82.8%（+13.4 pp） · 180字切分 53.7%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">单题事实 100% 完整无截断率</div>
+        <div class="val">90.0%</div>
+        <div class="diff">27/30 题全完整 · 相比传统切分 40.0%（12/30）提升 2.25 倍</div>
+      </div>
+      <div class="kpi">
+        <div class="label">平均召回上下文预算</div>
+        <div class="val">1,954 字</div>
+        <div class="diff">与 Chunk-400（1,978 字）基本持平，不靠堆 Token 取胜</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>30 题分级明细对比（Chunk-180 vs Chunk-400 vs OG-RAG）</h2>
+      <div style="overflow-x:auto;">
+        <table id="benchTable">
+          <thead><tr><th>题号</th><th>难度分层</th><th>测试需求</th><th>Chunk-180</th><th>Chunk-400</th><th>OG-RAG</th><th>OG-RAG 命中超边</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>同款 DeepSeek 端到端回答质量对照（传统 400 字切分 vs OG-RAG 本体超图）</h2>
+      <pre class="code" id="e2ePre" style="max-height:520px;overflow-y:auto;">加载中...</pre>
+    </div>
+  </div>
+
+  <!-- TAB 3: 本体超图浏览 -->
+  <div id="tab-ontology" class="tab-panel">
+    <div class="card">
+      <h2>内部算法本体与 OG-RAG 展平超图（零数据库，纯本地 JSON）</h2>
+      <div id="ontoStats" class="status-line" style="margin-bottom:12px;"></div>
+      <input type="text" id="ontoSearch" placeholder="输入关键词过滤算法或超边（如 RNC、头枕、MIPS、A2B、SPK-01）..." oninput="renderOntology()" style="margin-bottom:12px;" />
+      <div id="ontoList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAMPLES = [
+  "希望新款纯电 SUV 在高速粗糙路面下胎噪和路面轰鸣明显降低，同时前排主副驾听导航和看视频互不打扰。",
+  "全车需要营造3D天空全景沉浸环绕声场，但受造型限制暂不打算在顶棚开孔装天空喇叭，同时希望优化蓝牙流媒体音质。",
+  "要求实现全车 RNC 主动路噪消除 >=6dB，且主驾支持头枕私密通话，目前平台仅有 12 路功放和 2 颗前桥加速度计。"
+];
+let lastResult = null;
+let ontologyData = null;
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleLlmCfg() {
+  const on = document.getElementById('useLlm').checked;
+  document.getElementById('llmCfg').style.display = on ? 'block' : 'none';
+}
+
+function fillSample(i) {
+  document.getElementById('reqText').value = SAMPLES[i];
+  convertText();
+}
+
+function clearInput() {
+  document.getElementById('reqText').value = '';
+  document.getElementById('fileStatus').textContent = '';
+}
+
+function getLlmParams() {
+  return {
+    use_llm: document.getElementById('useLlm').checked,
+    api_key: document.getElementById('llmKey').value,
+    base_url: document.getElementById('llmUrl').value,
+    model: document.getElementById('llmModel').value
+  };
+}
+
+async function convertText() {
+  const text = document.getElementById('reqText').value.trim();
+  if (!text) { alert('请先输入或粘贴至少一条车企需求，或点击上方样例按钮。'); return; }
+  setBusy('正在进行实体抽取、OG-RAG 超图匹配与内部需求转换...');
+  try {
+    const resp = await fetch('/api/convert-text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, ...getLlmParams() })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || '转换失败');
+    renderResults(data);
+  } catch (e) {
+    document.getElementById('runStatus').textContent = '❌ 出错：' + e.message;
+  } finally {
+    document.getElementById('runBtn').disabled = false;
+  }
+}
+
+async function runDemoFolder() {
+  setBusy('正在批量解析 sample_multi_format_inputs/ 下的 4 种格式文件（.xlsx/.docx/.reqif/.md）...');
+  try {
+    const resp = await fetch('/api/convert-demo-folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(getLlmParams())
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || '转换失败');
+    renderResults(data);
+  } catch (e) {
+    document.getElementById('runStatus').textContent = '❌ 出错：' + e.message;
+  } finally {
+    document.getElementById('runBtn').disabled = false;
+  }
+}
+
+async function uploadFile(file) {
+  if (!file) return;
+  document.getElementById('fileStatus').textContent = `已选择文件：${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+  setBusy(`正在解析 ${file.name} 并转换为内部标准需求...`);
+  try {
+    const p = getLlmParams();
+    const qs = new URLSearchParams({
+      filename: file.name,
+      use_llm: p.use_llm ? '1' : '0',
+      api_key: p.api_key,
+      base_url: p.base_url,
+      model: p.model
+    });
+    const resp = await fetch('/api/convert-file?' + qs.toString(), {
+      method: 'POST',
+      body: await file.arrayBuffer()
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || '解析失败');
+    renderResults(data);
+  } catch (e) {
+    document.getElementById('runStatus').textContent = '❌ 解析出错：' + e.message;
+  } finally {
+    document.getElementById('runBtn').disabled = false;
+  }
+}
+
+function setBusy(msg) {
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('runStatus').textContent = '⏳ ' + msg;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function renderResults(data) {
+  lastResult = data;
+  document.getElementById('runStatus').textContent = `✅ 完成！模式：${data.mode}，共转换 ${data.count} 条车企需求。`;
+  document.getElementById('exportBtns').style.display = 'flex';
+  const html = data.items.map(item => {
+    const algos = (item.matched_algo_ids || []).map(a => `<span class="tag tag-blue">${esc(a)}</span>`).join('') || '<span class="tag tag-amber">未命中已知算法</span>';
+    const rows = (item.internal_requirements || []).map(r => `
+      <tr>
+        <td><code>${esc(r.internal_req_id)}</code></td>
+        <td>${esc(r.module)}</td>
+        <td><strong>${esc(r.standard_requirement)}</strong></td>
+        <td>${esc(r.quantified_constraints)}</td>
+        <td>${esc(r.hardware_dependencies)}</td>
+      </tr>`).join('');
+    const ops = (item.open_points || []).length
+      ? `<div class="open-box"><strong>⚠️ 自动识别的待向车企澄清项（Open Points，防幻觉）：</strong><ul>${item.open_points.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>`
+      : '';
+    const llm = item.llm_refined
+      ? `<div class="llm-box"><strong>✨ 大模型润色版内部需求：</strong>\n${esc(item.llm_refined)}</div>`
+      : '';
+    const src = item.source_ref ? `<div style="font-size:12px;color:var(--muted);">来源位置：<code>${esc(item.source_ref)}</code></div>` : '';
+    return `
+      <div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;background:#fcfdff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong>${esc(item.input_id)}（${esc(item.oem)}）</strong>
+          <div>${algos}</div>
+        </div>
+        ${src}
+        <div style="margin:8px 0;font-size:13px;background:#f1f5f9;padding:8px 10px;border-radius:6px;"><strong>车企原文：</strong>${esc(item.raw_requirement)}</div>
+        ${rows ? `<table><thead><tr><th>内部ID</th><th>归属模块</th><th>转换后的内部标准需求</th><th>量化与算力约束</th><th>隐含硬件/喇叭依赖</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:13px;color:var(--muted);">未匹配到内部算法条目，建议扩充本体词典。</div>'}
+        ${ops}
+        ${llm}
+      </div>`;
+  }).join('');
+  document.getElementById('resultArea').innerHTML = html || '无有效需求条目。';
+}
+
+function downloadCsv() {
+  if (!lastResult) return;
+  const blob = new Blob([lastResult.csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'converted_internal_requirements.csv';
+  a.click();
+}
+
+async function copyMarkdown() {
+  if (!lastResult) return;
+  await navigator.clipboard.writeText(lastResult.markdown);
+  alert('已复制 Markdown 格式评审报告到剪贴板！');
+}
+
+function renderOntology() {
+  if (!ontologyData) return;
+  const q = (document.getElementById('ontoSearch').value || '').trim().toLowerCase();
+  const filtered = ontologyData.hyperedges.filter(e =>
+    !q || e.edge_id.toLowerCase().includes(q) || JSON.stringify(e.fact_dict).toLowerCase().includes(q)
+  );
+  document.getElementById('ontoStats').textContent =
+    `当前内存超图共加载 ${ontologyData.algo_count} 个核心算法、${ontologyData.edge_count} 条完整超边 (|E|)、${ontologyData.node_count} 个唯一超节点 (|N|) —— 当前匹配显示 ${filtered.length} 条。`;
+  document.getElementById('ontoList').innerHTML = filtered.map(e => `
+    <details style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff;">
+      <summary style="cursor:pointer;font-weight:600;font-size:14px;">
+        <span class="tag tag-blue">${esc(e.edge_id)}</span>
+        <span style="color:var(--muted);font-weight:400;font-size:12px;">${esc(e.source)} · ${e.node_count} 个展平超节点</span>
+      </summary>
+      <pre class="code" style="margin-top:10px;">${esc(JSON.stringify(e.fact_dict, null, 2))}</pre>
+    </details>
+  `).join('');
+}
+
+// 初始化拖拽与后台数据加载
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); uploadFile(e.dataTransfer.files[0]); });
+document.getElementById('fileInput').addEventListener('change', e => uploadFile(e.target.files[0]));
+
+(async function init() {
+  const st = await (await fetch('/api/status')).json();
+  document.getElementById('envBadge').textContent = st.llm_configured ? `已检测到默认模型: ${st.default_model}` : '零 API 离线就绪';
+
+  const bench = await (await fetch('/api/benchmark')).json();
+  document.getElementById('e2ePre').textContent = bench.e2e_md || '暂无端到端对比数据';
+  document.querySelector('#benchTable tbody').innerHTML = (bench.rows || []).map(r => `
+    <tr>
+      <td><code>${esc(r['题号'])}</code></td>
+      <td>${esc(r['难度分层'])}</td>
+      <td>${esc(r['测试问题'])}</td>
+      <td>${esc(r['Chunk180_召回率'])}</td>
+      <td>${esc(r['Chunk400_召回率'])}</td>
+      <td><strong style="color:var(--success)">${esc(r['OGRAG_召回率'])}</strong></td>
+      <td><code>${esc(r['OGRAG_命中超边'])}</code></td>
+    </tr>`).join('');
+
+  ontologyData = await (await fetch('/api/ontology')).json();
+  renderOntology();
+})();
+</script>
+</body>
+</html>
+"""
+
+
+class WorkbenchHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args: Any) -> None:
+        return  # 保持终端输出干净
+
+    def _send_json(self, obj: Any, status: int = 200) -> None:
+        raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _read_body(self) -> bytes:
+        length = int(self.headers.get("Content-Length", "0"))
+        return self.rfile.read(length) if length > 0 else b""
+
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path in ("/", "/index.html"):
+            raw = HTML_PAGE.encode("utf-8")
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+        elif parsed.path == "/api/status":
+            c = OpenAICompatClient(DEMO_DIR)
+            self._send_json(
+                {
+                    "ok": True,
+                    "llm_configured": c.enabled,
+                    "default_model": c.model,
+                    "supported_exts": sorted(SUPPORTED_EXTS),
+                }
+            )
+        elif parsed.path == "/api/benchmark":
+            self._send_json(load_benchmark_payload())
+        elif parsed.path == "/api/ontology":
+            self._send_json(load_ontology_payload())
+        else:
+            self._send_json({"error": "Not found"}, status=404)
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        try:
+            if parsed.path == "/api/convert-text":
+                body = json.loads(self._read_body().decode("utf-8"))
+                raw_text = (body.get("text") or "").strip()
+                lines = [ln.strip() for ln in raw_text.splitlines() if len(ln.strip()) >= 4]
+                if not lines:
+                    self._send_json({"error": "请输入有效需求文本"}, status=400)
+                    return
+                inputs = [
+                    {
+                        "input_id": f"WEB-{i:02d}",
+                        "oem": "网页输入",
+                        "text": ln,
+                        "source_ref": f"Web Input Line {i}",
+                    }
+                    for i, ln in enumerate(lines, 1)
+                ]
+                res = run_conversion_pipeline(
+                    inputs,
+                    use_llm=bool(body.get("use_llm")),
+                    api_key=body.get("api_key", ""),
+                    base_url=body.get("base_url", ""),
+                    model=body.get("model", ""),
+                )
+                self._send_json(res)
+            elif parsed.path == "/api/convert-demo-folder":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                demo_folder = DEMO_DIR / "sample_multi_format_inputs"
+                inputs = load_requirements_from_path(demo_folder)
+                res = run_conversion_pipeline(
+                    inputs,
+                    use_llm=bool(body.get("use_llm")),
+                    api_key=body.get("api_key", ""),
+                    base_url=body.get("base_url", ""),
+                    model=body.get("model", ""),
+                )
+                self._send_json(res)
+            elif parsed.path == "/api/convert-file":
+                qs = parse_qs(parsed.query)
+                filename = unquote(qs.get("filename", ["upload.txt"])[0])
+                ext = Path(filename).suffix.lower()
+                if ext not in SUPPORTED_EXTS:
+                    self._send_json(
+                        {"error": f"暂不支持 {ext}，支持格式：{', '.join(sorted(SUPPORTED_EXTS))}"},
+                        status=400,
+                    )
+                    return
+                raw_bytes = self._read_body()
+                with tempfile.TemporaryDirectory() as td:
+                    tmp_path = Path(td) / Path(filename).name
+                    tmp_path.write_bytes(raw_bytes)
+                    inputs = load_requirements_from_path(tmp_path)
+                if not inputs:
+                    self._send_json({"error": f"未能从 {filename} 中解析出有效需求条目"}, status=400)
+                    return
+                res = run_conversion_pipeline(
+                    inputs,
+                    use_llm=qs.get("use_llm", ["0"])[0] == "1",
+                    api_key=qs.get("api_key", [""])[0],
+                    base_url=qs.get("base_url", [""])[0],
+                    model=qs.get("model", [""])[0],
+                )
+                self._send_json(res)
+            else:
+                self._send_json({"error": "Not found"}, status=404)
+        except Exception as exc:
+            self._send_json({"error": str(exc)}, status=500)
+
+
+def main() -> None:
+    port = int(os.environ.get("PORT", "8765"))
+    no_browser = "--no-browser" in sys.argv
+    server = ThreadingHTTPServer(("127.0.0.1", port), WorkbenchHandler)
+    url = f"http://127.0.0.1:{port}"
+    print(f"✅ 车载本体论 RAG 本地工作台已启动: {url}")
+    print("   按 Ctrl+C 停止服务。")
+    if not no_browser:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n已停止服务。")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

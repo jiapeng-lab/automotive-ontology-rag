@@ -10,6 +10,8 @@
 
 ```text
 .
+├── app.py                           # ⭐ 一键启动本地可视化 Web 工作台（零依赖，拖拽上传文件即可用）
+├── 启动工具.command / 启动工具.bat   # ⭐ macOS / Windows 双击直接打开浏览器工作台
 ├── audio_algo_adaptation_demo/      # 核心：音响算法适配度评估 + 多格式新需求转换器（OG-RAG + 可选 LLM）
 │   ├── input_oem_tables/            #   模拟车企 3 张输入表（喇叭清单 / 硬件传感 / 算法需求）
 │   ├── sample_multi_format_inputs/  #   4 种车企多格式样例（.xlsx 多Sheet合并单元格 / .docx / .reqif / .md）
@@ -50,6 +52,15 @@
 
 ## 三、快速运行（纯 Python 3 标准库，零外部依赖）
 
+### 方式 A：图形化 Web 工作台（最易用，推荐直接给同事/Mentor 演示）
+```bash
+# 命令行一键启动（自动打开浏览器 http://127.0.0.1:8765）：
+python3 app.py
+```
+- 或直接在文件夹里双击 **`启动工具.command`**（macOS）/ **`启动工具.bat`**（Windows）。
+- 网页内支持**拖拽上传 `.xlsx/.docx/.csv/.reqif/.md/.txt/.json/.pdf` 文件**、一键试跑样例、一键导出 Excel (`.csv`) / 复制 Markdown、可视化查看 30 题 A/B 对比与本体超图，并可随时勾选切换 DeepSeek / 公司内网自部署模型。
+
+### 方式 B：命令行批量运行
 ```bash
 # 1. 运行 30 题三组对照评测（离线即跑，无需 API）
 cd benchmark_dataset_eval
