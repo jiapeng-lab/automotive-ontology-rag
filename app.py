@@ -49,25 +49,33 @@ from input_loader import SUPPORTED_EXTS, load_requirements_from_path  # noqa: E4
 from llm_client import OpenAICompatClient  # noqa: E402
 from og_rag_adapted import OGRAGHypergraph, build_ontology_mapped_factual_blocks  # noqa: E402
 
-# 预加载内存超图与算法本体（零数据库，支持在线修改后毫秒级热重载）
+# 预加载内存超图与算法本体（零数据库，支持在线修改与增量导入内部资料热重载）
 BLOCKS: list[dict[str, Any]] = []
+EXTRA_DOC_BLOCKS: list[dict[str, Any]] = []
 HYPERGRAPH: OGRAGHypergraph
 ALGO_LIST: list[dict[str, Any]] = []
 ALGO_DB: dict[str, dict[str, Any]] = {}
 
 
-def reload_ontology_in_memory() -> dict[str, int]:
-    global BLOCKS, HYPERGRAPH, ALGO_LIST, ALGO_DB
+def reload_ontology_in_memory(keep_extra: bool = True) -> dict[str, Any]:
+    global BLOCKS, EXTRA_DOC_BLOCKS, HYPERGRAPH, ALGO_LIST, ALGO_DB
+    if not keep_extra:
+        EXTRA_DOC_BLOCKS = []
     ALGO_LIST = json.loads(
         (DEMO_DIR / "internal_algo_ontology.json").read_text(encoding="utf-8")
     )
     ALGO_DB = {a["algo_id"]: a for a in ALGO_LIST}
-    BLOCKS = build_ontology_mapped_factual_blocks()
+    base_blocks = build_ontology_mapped_factual_blocks()
+    BLOCKS = base_blocks + EXTRA_DOC_BLOCKS
     HYPERGRAPH = OGRAGHypergraph(BLOCKS)
+    source_files = sorted({b["source"].split(" (")[0] for b in BLOCKS})
     return {
         "algo_count": len(ALGO_LIST),
+        "base_block_count": len(base_blocks),
+        "extra_doc_block_count": len(EXTRA_DOC_BLOCKS),
         "edge_count": len(HYPERGRAPH.edges),
         "node_count": len(HYPERGRAPH.nodes),
+        "source_files": source_files,
     }
 
 
@@ -202,6 +210,8 @@ def load_ontology_payload() -> dict[str, Any]:
         "algo_count": len(ALGO_LIST),
         "edge_count": len(HYPERGRAPH.edges),
         "node_count": len(HYPERGRAPH.nodes),
+        "extra_doc_block_count": len(EXTRA_DOC_BLOCKS),
+        "source_files": sorted({b["source"].split(" (")[0] for b in BLOCKS}),
         "algorithms": ALGO_LIST,
         "hyperedges": edges,
     }
@@ -300,10 +310,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('convert', this)">1. 外部需求 → 内部标准需求转换</button>
-    <button class="tab-btn" onclick="switchTab('templates', this)">2. 预制文档结构模板库</button>
-    <button class="tab-btn" onclick="switchTab('bench', this)">3. 传统切分 vs OG-RAG 30题对比</button>
-    <button class="tab-btn" onclick="switchTab('ontology', this)">4. 本体规则编辑 & 超图观察</button>
+    <button class="tab-btn" id="nav-ontology" onclick="switchTab('ontology', this)">第一步：内部资料 → 建立超图</button>
+    <button class="tab-btn active" id="nav-convert" onclick="switchTab('convert', this)">第二步：通过超图 → 生产内部需求</button>
+    <button class="tab-btn" id="nav-templates" onclick="switchTab('templates', this)">3. 预制输出模板库</button>
+    <button class="tab-btn" id="nav-bench" onclick="switchTab('bench', this)">4. 30题效果对比</button>
   </div>
 
   <!-- TAB 1: 需求转换 -->
@@ -418,8 +428,43 @@ HTML_PAGE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- TAB 3: 本体超图浏览 -->
+  <!-- STEP 1: 通过内部资料建立超图 (OG-PREPROCESS) -->
   <div id="tab-ontology" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span>📥 第一步：通过内部资料建立 OG-RAG 超图（OG-PREPROCESS）</span>
+        <span class="row">
+          <button class="btn btn-outline btn-sm" onclick="rebuildDefaultHypergraph()">🔄 从默认内部资料重建超图</button>
+          <button class="btn btn-primary btn-sm" onclick="switchTab('convert', document.getElementById('nav-convert'))">➡️ 去第二步：用此超图生产需求</button>
+        </span>
+      </h2>
+      <div class="stepper" style="margin-bottom:12px;">
+        <div class="step-box active">
+          <div class="step-num">1.1 读取内部资料源</div>
+          <div class="step-val" id="buildSrcStat">加载中...</div>
+        </div>
+        <div class="step-box active">
+          <div class="step-num">1.2 映射领域本体实体</div>
+          <div class="step-val" id="buildAlgoStat">加载中...</div>
+        </div>
+        <div class="step-box active">
+          <div class="step-num">1.3 Algorithm 1 展平超图</div>
+          <div class="step-val" id="buildEdgeStat">加载中...</div>
+        </div>
+        <div class="step-box active">
+          <div class="step-num">1.4 内存就绪（零数据库）</div>
+          <div class="step-val">毫秒级提供给第二步生产</div>
+        </div>
+      </div>
+
+      <div class="dropzone" id="internalDropzone" onclick="document.getElementById('internalFileInput').click()" style="margin-bottom:10px;padding:14px;">
+        <strong>点击或拖拽上传新的「内部资料文档」（增量建入超图）</strong>
+        <span>支持内部规格表 / 手册（.xlsx / .docx / .csv / .md / .txt / .json / .pdf）—— 上传后自动抽取为本体事实块并执行 FLATTEN 展平为新超边</span>
+        <input type="file" id="internalFileInput" style="display:none" accept=".xlsx,.docx,.csv,.reqif,.xml,.md,.txt,.json,.pdf" />
+      </div>
+      <div id="buildLogBox" class="status-line" style="margin-bottom:8px;"></div>
+    </div>
+
     <div class="card">
       <h2>什么是超图（OG-RAG 核心）？一看就懂</h2>
       <div style="font-size:13px;color:#334155;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:14px;">
@@ -1138,8 +1183,51 @@ async function saveOntologyEdits() {
   }
 }
 
+async function rebuildDefaultHypergraph() {
+  document.getElementById('buildLogBox').textContent = '⏳ 正在重新读取内部资料并执行 OG-RAG Algorithm 1 FLATTEN 展平建图...';
+  try {
+    const resp = await fetch('/api/build-hypergraph-rebuild', { method: 'POST' });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || '重建失败');
+    ontologyData = await (await fetch('/api/ontology')).json();
+    document.getElementById('algoPicker').innerHTML = '';
+    renderOntology();
+    document.getElementById('buildLogBox').textContent =
+      `✅ 已从 ${res.source_files.length} 份默认内部资料重建超图：生成 ${res.edge_count} 条完整超边 (|E|)、${res.node_count} 个唯一超节点 (|N|)。`;
+  } catch (e) {
+    document.getElementById('buildLogBox').textContent = '❌ 重建失败：' + e.message;
+  }
+}
+
+async function uploadInternalDoc(file) {
+  if (!file) return;
+  document.getElementById('buildLogBox').textContent = `⏳ 正在解析内部资料 [${file.name}] → 映射本体事实块 → 执行 FLATTEN 展平入图...`;
+  try {
+    const qs = new URLSearchParams({ filename: file.name });
+    const resp = await fetch('/api/build-hypergraph-file?' + qs.toString(), {
+      method: 'POST',
+      body: await file.arrayBuffer()
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || '入图失败');
+    ontologyData = await (await fetch('/api/ontology')).json();
+    renderOntology();
+    document.getElementById('buildLogBox').textContent =
+      `✅ 内部资料 [${file.name}] 已成功建入超图！新增 ${res.added_edges} 条超边（${res.added_edge_ids.slice(0, 5).join(', ')}...），当前超图总计 ${res.edge_count} 条超边 / ${res.node_count} 个超节点，可直接切到「第二步」用于生产！`;
+  } catch (e) {
+    document.getElementById('buildLogBox').textContent = '❌ 内部资料入图失败：' + e.message;
+  }
+}
+
 function renderOntology() {
   if (!ontologyData) return;
+  const srcList = ontologyData.source_files || [];
+  const sEl = document.getElementById('buildSrcStat');
+  if (sEl) sEl.textContent = `${srcList.length} 份内部文档/表（含增量 ${ontologyData.extra_doc_block_count || 0} 条）`;
+  const aEl = document.getElementById('buildAlgoStat');
+  if (aEl) aEl.textContent = `${ontologyData.algo_count} 个算法本体 + 硬件/文档块`;
+  const eEl = document.getElementById('buildEdgeStat');
+  if (eEl) eEl.textContent = `|E|=${ontologyData.edge_count} 条超边 · |N|=${ontologyData.node_count} 节点`;
   renderOntologyEditor();
   // 渲染左侧交互式算法选择按钮
   const picker = document.getElementById('algoPicker');
@@ -1185,6 +1273,14 @@ function renderOntology() {
       </details>
     `;
   }).join('');
+}
+
+const idz = document.getElementById('internalDropzone');
+if (idz) {
+  idz.addEventListener('dragover', e => { e.preventDefault(); idz.classList.add('drag'); });
+  idz.addEventListener('dragleave', () => idz.classList.remove('drag'));
+  idz.addEventListener('drop', e => { e.preventDefault(); idz.classList.remove('drag'); uploadInternalDoc(e.dataTransfer.files[0]); });
+  document.getElementById('internalFileInput').addEventListener('change', e => uploadInternalDoc(e.target.files[0]));
 }
 
 // 初始化拖拽与后台数据加载
@@ -1379,6 +1475,42 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     model=qs.get("model", [""])[0],
                 )
                 self._send_json(res)
+            elif parsed.path == "/api/build-hypergraph-rebuild":
+                stats = reload_ontology_in_memory(keep_extra=False)
+                self._send_json({"ok": True, **stats})
+            elif parsed.path == "/api/build-hypergraph-file":
+                qs = parse_qs(parsed.query)
+                filename = unquote(qs.get("filename", ["internal_doc.txt"])[0])
+                ext = Path(filename).suffix.lower()
+                if ext not in SUPPORTED_EXTS:
+                    self._send_json({"error": f"暂不支持 {ext}"}, status=400)
+                    return
+                raw_bytes = self._read_body()
+                with tempfile.TemporaryDirectory() as td:
+                    tmp_path = Path(td) / Path(filename).name
+                    tmp_path.write_bytes(raw_bytes)
+                    parsed_items = load_requirements_from_path(tmp_path)
+                if not parsed_items:
+                    self._send_json({"error": f"未能从 {filename} 解析出有效内部规格条目"}, status=400)
+                    return
+                added_ids: list[str] = []
+                for idx, it in enumerate(parsed_items, 1):
+                    eid = f"E-DOC-{Path(filename).stem[:10]}-{len(EXTRA_DOC_BLOCKS)+1:03d}"
+                    EXTRA_DOC_BLOCKS.append(
+                        {
+                            "block_id": eid,
+                            "source": f"{filename} ({it.get('source_ref', f'Item #{idx}')})",
+                            "内部资料规格(InternalDocSpec)": {
+                                "条目编号(item_id)": it.get("input_id", eid),
+                                "来源文档(document)": filename,
+                                "规格来源定位(location)": it.get("source_ref", ""),
+                                "规格正文(spec_content)": it["text"],
+                            },
+                        }
+                    )
+                    added_ids.append(eid)
+                stats = reload_ontology_in_memory(keep_extra=True)
+                self._send_json({"ok": True, "added_edges": len(added_ids), "added_edge_ids": added_ids, **stats})
             elif parsed.path == "/api/ontology/save":
                 body = json.loads(self._read_body().decode("utf-8"))
                 algos = body.get("algorithms")
