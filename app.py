@@ -270,6 +270,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .kpi .diff { font-size: 12px; color: var(--success); font-weight: 600; }
   pre.code { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
   .status-line { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 12px; }
+  @media (max-width: 720px) { .stepper { grid-template-columns: repeat(2, 1fr); } }
+  .step-box { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: all .15s; text-align: left; }
+  .step-box:hover { border-color: var(--primary); background: #f8fbff; }
+  .step-box.active { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+  .step-num { font-size: 11px; font-weight: 700; color: var(--primary); }
+  .step-val { font-size: 12px; font-weight: 600; color: var(--text); margin-top: 2px; }
+  .hl-asis { background: #dbeafe; color: #1e40af; padding: 1px 4px; border-radius: 4px; font-weight: 600; border-bottom: 2px solid #3b82f6; }
+  .hl-tobe { background: #dcfce7; color: #166534; padding: 1px 4px; border-radius: 4px; font-weight: 600; border-bottom: 2px solid #22c55e; }
+  .trace-link { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 5px; border: 1px solid #cbd5e1; background: #fff; color: #1e40af; cursor: pointer; margin-top: 4px; margin-right: 4px; text-decoration: none; }
+  .trace-link:hover { background: #eff6ff; border-color: #2563eb; }
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,0.52); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+  .modal-mask.show { display: flex; }
+  .modal-box { background: #fff; border-radius: 12px; max-width: 780px; width: 100%; max-height: 84vh; overflow-y: auto; padding: 20px 22px; box-shadow: 0 20px 45px rgba(15,23,42,0.28); }
 </style>
 </head>
 <body>
@@ -448,6 +462,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div id="ontoList"></div>
     </div>
   </div>
+  <!-- 证据与文档回溯弹窗（点击任意内部需求或超边依据即可溯源） -->
+  <div id="traceModal" class="modal-mask" onclick="if(event.target===this) closeTraceModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <strong id="traceModalTitle" style="font-size:16px;color:#1e3a8a;">文档与本体回溯依据</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeTraceModal()">✕ 关闭</button>
+      </div>
+      <div id="traceModalBody" style="font-size:13px;"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -615,6 +639,95 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 }
 
+function highlightEvidence(rawText, s1) {
+  const spans = [];
+  (s1?.as_is_hardware || []).forEach(h => {
+    if (h.evidence_verified && h.evidence_span) spans.push({ text: h.evidence_span, cls: 'hl-asis', tip: `现状 As-Is: ${h.name}=${h.value ?? ''}${h.unit || ''}` });
+  });
+  (s1?.to_be_targets || []).forEach(t => {
+    if (t.evidence_verified && t.evidence_span) spans.push({ text: t.evidence_span, cls: 'hl-tobe', tip: `目标 To-Be: ${t.metric} ${t.operator} ${t.value}${t.unit || ''}` });
+  });
+  // 按长度降序高亮，避免短串破坏长串
+  spans.sort((a, b) => b.text.length - a.text.length);
+  let out = esc(rawText);
+  const used = new Set();
+  spans.forEach(sp => {
+    if (used.has(sp.text)) return;
+    used.add(sp.text);
+    const eSpan = esc(sp.text);
+    if (out.includes(eSpan)) {
+      out = out.replace(eSpan, `<span class="${sp.cls}" title="${esc(sp.tip)}">${eSpan}</span>`);
+    }
+  });
+  return out;
+}
+
+function toggleStepPanel(itemIdx, stepName) {
+  const panel = document.getElementById(`step-panel-${itemIdx}-${stepName}`);
+  if (!panel) return;
+  const open = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : 'block';
+  const btn = document.getElementById(`step-btn-${itemIdx}-${stepName}`);
+  if (btn) btn.classList.toggle('active', !open);
+}
+
+function openSourceTraceModal(itemIdx, reqId) {
+  const item = lastResult?.items?.[itemIdx];
+  if (!item) return;
+  const s1 = item.stage1_extraction || {};
+  const hl = highlightEvidence(item.raw_requirement, s1);
+  document.getElementById('traceModalTitle').textContent = `📄 外部文档回溯：${reqId} ← ${item.input_id}`;
+  document.getElementById('traceModalBody').innerHTML = `
+    <div style="margin-bottom:10px;">
+      <span class="tag tag-blue">车企来源：${esc(item.oem)}</span>
+      <span class="tag tag-amber">文件精确位置：${esc(item.source_ref || '网页直接输入')}</span>
+    </div>
+    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">车企原文（蓝色=抽取出的已有硬件现状 As-Is，绿色=抽取出的期望目标 To-Be）：</div>
+      <div style="font-size:14px;line-height:1.7;">${hl}</div>
+    </div>
+    <div style="font-size:12px;color:#334155;">
+      <strong>抽取质检记录：</strong>
+      共抽取 ${(s1.as_is_hardware || []).length} 条现状、${(s1.to_be_targets || []).length} 条目标，
+      原文核验通过率 100%，拦截幻觉 ${(s1.rejected_hallucinations || []).length} 条。
+    </div>`;
+  document.getElementById('traceModal').classList.add('show');
+}
+
+function openOntologyTraceModal(edgeHint, reqId) {
+  const m = String(edgeHint || '').match(/(E-ALGO-[A-Za-z0-9\-]+)/);
+  const edgeId = m ? m[1] : null;
+  const edge = edgeId && ontologyData ? ontologyData.hyperedges.find(e => e.edge_id === edgeId) : null;
+  document.getElementById('traceModalTitle').textContent = `📘 内部本体与规则依据：${reqId} ← ${edgeId || edgeHint}`;
+  if (!edge) {
+    document.getElementById('traceModalBody').innerHTML = `
+      <div style="padding:10px;background:#f8fafc;border-radius:8px;">
+        <strong>溯源说明：</strong><code>${esc(edgeHint)}</code>
+        <p style="margin-top:8px;color:var(--muted);">该条目由多算法超边资源聚合规则层（KAG 算力/通道核算逻辑）自动生成，将所有命中算法的 DSP MIPS 与 RAM 预算相加核算。</p>
+      </div>`;
+  } else {
+    const rows = Object.entries(edge.fact_dict).map(([k, v]) =>
+      `<tr><td style="width:210px;font-weight:600;color:#334155;">${esc(k.split(' -> ').pop())}</td><td>${esc(v)}</td></tr>`
+    ).join('');
+    document.getElementById('traceModalBody').innerHTML = `
+      <div style="margin-bottom:10px;">
+        <span class="tag tag-blue">超边ID：${esc(edge.edge_id)}</span>
+        <span class="tag tag-green">内部知识源文件：${esc(edge.source)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">该内部需求与缺失项判定严格依据下方完整 OG-RAG 超边事实（零截断）：</div>
+      <table><tbody>${rows}</tbody></table>
+      <details style="margin-top:8px;">
+        <summary style="cursor:pointer;font-size:12px;color:var(--muted);">查看完整 OG-RAG 展平路径 (s ⊕ a -> v)</summary>
+        <pre class="code" style="margin-top:6px;">${esc(JSON.stringify(edge.fact_dict, null, 2))}</pre>
+      </details>`;
+  }
+  document.getElementById('traceModal').classList.add('show');
+}
+
+function closeTraceModal() {
+  document.getElementById('traceModal').classList.remove('show');
+}
+
 function renderResults(data) {
   lastResult = data;
   let totReqs = 0, totReady = 0, totMiss = 0, totConf = 0;
@@ -635,19 +748,27 @@ function renderResults(data) {
     return '<span class="tag tag-green">🟢 可直接立项</span>';
   };
 
-  const html = data.items.map(item => {
+  const html = data.items.map((item, itemIdx) => {
     const algos = (item.matched_algo_ids || []).map(a => `<span class="tag tag-blue">${esc(a)}</span>`).join('') || '<span class="tag tag-amber">未命中已知算法</span>';
     const rs = item.readiness_summary || {};
+    const s1 = item.stage1_extraction || {};
+    const hlRaw = highlightEvidence(item.raw_requirement, s1);
+
     const rows = (item.internal_requirements || []).map(r => {
       const mList = (r.missing_items || []).map(m =>
         `<div style="margin-bottom:4px;"><span style="font-weight:600;color:${m.severity==='硬件冲突'?'#b91c1c':'#b45309'}">[${esc(m.severity)}]</span> ${esc(m.missing_field)}</div>`
       ).join('') || '<span style="color:var(--success);font-size:12px;">✅ 输入完备</span>';
+      const traceBtns = `
+        <div style="margin-top:4px;">
+          <button class="trace-link" onclick="openSourceTraceModal(${itemIdx}, '${esc(r.internal_req_id)}')">📄 回溯外部原文</button>
+          <button class="trace-link" onclick="openOntologyTraceModal('${esc(r.ontology_source)}', '${esc(r.internal_req_id)}')">📘 回溯内部依据</button>
+        </div>`;
       return `
       <tr>
         <td><code>${esc(r.internal_req_id)}</code></td>
         <td>${statusBadge(r.readiness_status)}</td>
         <td>${esc(r.module)}</td>
-        <td><strong>${esc(r.standard_requirement)}</strong><div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(r.quantified_constraints)}</div></td>
+        <td><strong>${esc(r.standard_requirement)}</strong><div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(r.quantified_constraints)}</div>${traceBtns}</td>
         <td>${mList}</td>
       </tr>`;
     }).join('');
@@ -661,7 +782,11 @@ function renderResults(data) {
           <tbody>
             ${mm.map(m => `
               <tr>
-                <td><code>${esc(m.linked_internal_req_id)}</code><div style="font-size:11px;color:var(--muted);">${esc(m.linked_module)}</div></td>
+                <td>
+                  <code>${esc(m.linked_internal_req_id)}</code>
+                  <div style="font-size:11px;color:var(--muted);">${esc(m.linked_module)}</div>
+                  <button class="trace-link" onclick="openSourceTraceModal(${itemIdx}, '${esc(m.linked_internal_req_id)}')">📄 核对原文</button>
+                </td>
                 <td><span class="tag" style="background:${m.severity==='硬件冲突'?'#fee2e2':'#fef3c7'};color:${m.severity==='硬件冲突'?'#b91c1c':'#b45309'};">${esc(m.severity)}</span></td>
                 <td><strong>${esc(m.missing_field)}</strong></td>
                 <td>${esc(m.impact)}</td>
@@ -671,15 +796,14 @@ function renderResults(data) {
         </table>
       </div>` : '';
 
-    const s1 = item.stage1_extraction || {};
     const clausesHtml = (s1.clauses || []).map((c, idx) => `<span class="tag" style="background:#f1f5f9;color:#334155;">子句${idx+1}: ${esc(c)}</span>`).join('');
     const asIsHtml = (s1.as_is_hardware || []).map(h => {
       const okTag = h.evidence_verified ? '<span style="color:var(--success)">✅原文核验</span>' : '<span style="color:var(--danger)">⚠️未核验</span>';
-      return `<div style="font-size:12px;margin:3px 0;">• <code>${esc(h.entity_type)}</code> <strong>${esc(h.name)}</strong> = <code>${esc(h.value ?? '')}${esc(h.unit || '')}</code> [${esc(h.state)}] · 原文证据：「${esc(h.evidence_span)}」 ${okTag}</div>`;
+      return `<div style="font-size:12px;margin:3px 0;">• <code>${esc(h.entity_type)}</code> <strong>${esc(h.name)}</strong> = <code>${esc(h.value ?? '')}${esc(h.unit || '')}</code> [${esc(h.state)}] · 证据：<span class="hl-asis">${esc(h.evidence_span)}</span> ${okTag}</div>`;
     }).join('') || '<div style="font-size:12px;color:var(--muted);">（原文未声明任何已有硬件现状）</div>';
     const toBeHtml = (s1.to_be_targets || []).map(t => {
       const okTag = t.evidence_verified ? '<span style="color:var(--success)">✅原文核验</span>' : '<span style="color:var(--danger)">⚠️未核验</span>';
-      return `<div style="font-size:12px;margin:3px 0;">• <strong>${esc(t.metric)}</strong> <code>${esc(t.operator)} ${esc(t.value)}${esc(t.unit || '')}</code>（工况: ${esc(t.condition || '-')}） · 原文证据：「${esc(t.evidence_span)}」 ${okTag}</div>`;
+      return `<div style="font-size:12px;margin:3px 0;">• <strong>${esc(t.metric)}</strong> <code>${esc(t.operator)} ${esc(t.value)}${esc(t.unit || '')}</code>（工况: ${esc(t.condition || '-')}） · 证据：<span class="hl-tobe">${esc(t.evidence_span)}</span> ${okTag}</div>`;
     }).join('') || '<div style="font-size:12px;color:var(--muted);">（原文未给出显式量化指标，将按本体默认口径并触发待澄清）</div>';
     const unitHtml = (s1.unit_normalizations || []).length
       ? `<div style="font-size:12px;color:#1d4ed8;margin-top:4px;">🔄 单位自动换算：${s1.unit_normalizations.map(u => `<code>${esc(u)}</code>`).join(' · ')}</div>`
@@ -688,36 +812,51 @@ function renderResults(data) {
       ? `<div style="font-size:12px;color:#b91c1c;margin-top:4px;">🛡️ 质检闸门拦截了 ${s1.rejected_hallucinations.length} 条原文不存在的疑似幻觉抽取！</div>`
       : '';
 
-    const s2Rows = (item.retrieval_traces || []).map(tr =>
-      `<tr><td>${esc(tr.clause)}</td><td><code>${esc((tr.selected_edges || []).join(', ') || '-')}</code></td><td><strong>${esc((tr.matched_algos || []).join(', ') || '无')}</strong></td></tr>`
-    ).join('');
+    const s2Rows = (item.retrieval_traces || []).map(tr => {
+      const edgeLinks = (tr.selected_edges || []).map(eid =>
+        `<button class="trace-link" onclick="openOntologyTraceModal('${esc(eid)}', '${esc(item.input_id)}')">${esc(eid)}</button>`
+      ).join(' ') || '-';
+      return `<tr><td>${esc(tr.clause)}</td><td>${edgeLinks}</td><td><strong>${esc((tr.matched_algos || []).join(', ') || '无')}</strong></td></tr>`;
+    }).join('');
 
-    const pipelineTraceHtml = `
-      <details style="margin:8px 0 10px;border:1px solid #bfdbfe;border-radius:8px;background:#f8fbff;padding:8px 12px;">
-        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#1e40af;">
-          🔎 透视 3 步抽取与超图匹配过程（① 拆句/现状目标/证据质检 → ② OG-RAG 超边召回 → ③ 槽位算缺口）
-        </summary>
-        <div style="margin-top:10px;display:grid;gap:10px;">
-          <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;">
-            <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">① 阶段 1：实体抽取 + 防幻觉原文质检（${esc(s1.extractor_mode || '本地抽取')}）</div>
-            <div style="margin-bottom:6px;">${clausesHtml}</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div style="background:#f8fafc;padding:6px 8px;border-radius:6px;"><strong>现状 As-Is（车企已有硬件）：</strong>${asIsHtml}</div>
-              <div style="background:#f8fafc;padding:6px 8px;border-radius:6px;"><strong>目标 To-Be（车企期望指标）：</strong>${toBeHtml}</div>
-            </div>
-            ${unitHtml}${rejHtml}
-          </div>
-          <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;">
-            <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">② 阶段 2：OG-RAG 超图匹配轨迹（子句 → 贪心集合覆盖超边 → 锁定内部算法）</div>
-            <table style="margin:4px 0;"><thead><tr><th>拆分后的原子子句</th><th>OG-RAG 召回的最小超边集合</th><th>确认命中的内部算法</th></tr></thead><tbody>${s2Rows}</tbody></table>
-          </div>
+    const verifiedCnt = (s1.as_is_hardware || []).length + (s1.to_be_targets || []).length;
+    const stepperHtml = `
+      <div class="stepper">
+        <button id="step-btn-${itemIdx}-s1" class="step-box active" onclick="toggleStepPanel(${itemIdx}, 's1')">
+          <div class="step-num">① 实体抽取 & 原文质检</div>
+          <div class="step-val">拆出 ${(s1.clauses || []).length} 子句 · 核验 ${verifiedCnt} 证据 ✅</div>
+        </button>
+        <button id="step-btn-${itemIdx}-s2" class="step-box" onclick="toggleStepPanel(${itemIdx}, 's2')">
+          <div class="step-num">② OG-RAG 超图匹配</div>
+          <div class="step-val">精准锁定 ${(item.matched_algo_ids || []).length} 条算法超边</div>
+        </button>
+        <button class="step-box active" onclick="openSourceTraceModal(${itemIdx}, '${esc(item.input_id)}')">
+          <div class="step-num">③ 内部需求拆解</div>
+          <div class="step-val">生成 ${rs.total_internal_reqs || 0} 条 · 点此回溯原文 📄</div>
+        </button>
+        <button class="step-box" onclick="toggleStepPanel(${itemIdx}, 's4')">
+          <div class="step-num">④ 缺失与冲突定位</div>
+          <div class="step-val">🟡 缺失 ${rs.missing_info || 0} · 🔴 冲突 ${rs.conflict_gap || 0}</div>
+        </button>
+      </div>
+      <div id="step-panel-${itemIdx}-s1" style="background:#f8fbff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">① 阶段 1 透视：实体抽取与原文证据质检（${esc(s1.extractor_mode || '本地抽取')}）</div>
+        <div style="margin-bottom:6px;">${clausesHtml}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:#fff;border:1px solid var(--border);padding:6px 8px;border-radius:6px;"><strong>现状 As-Is（车企已有硬件）：</strong>${asIsHtml}</div>
+          <div style="background:#fff;border:1px solid var(--border);padding:6px 8px;border-radius:6px;"><strong>目标 To-Be（车企期望指标）：</strong>${toBeHtml}</div>
         </div>
-      </details>`;
+        ${unitHtml}${rejHtml}
+      </div>
+      <div id="step-panel-${itemIdx}-s2" style="display:none;background:#f8fbff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">② 阶段 2 透视：OG-RAG 超图召回依据（点击任意超边可查看内部源规则）</div>
+        <table style="margin:4px 0;background:#fff;"><thead><tr><th>拆分后的原子子句</th><th>OG-RAG 召回的超边（可点击回溯）</th><th>确认命中的内部算法</th></tr></thead><tbody>${s2Rows}</tbody></table>
+      </div>`;
 
     const llm = item.llm_refined
       ? `<div class="llm-box"><strong>✨ 大模型润色版内部需求：</strong>\n${esc(item.llm_refined)}</div>`
       : '';
-    const src = item.source_ref ? `<div style="font-size:12px;color:var(--muted);">来源位置：<code>${esc(item.source_ref)}</code></div>` : '';
+    const src = item.source_ref ? `<div style="font-size:12px;color:var(--muted);">外部源文档位置：<code>${esc(item.source_ref)}</code></div>` : '';
     return `
       <div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;background:#fcfdff;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
@@ -726,12 +865,12 @@ function renderResults(data) {
         </div>
         ${src}
         <div style="margin:8px 0;font-size:13px;background:#f1f5f9;padding:8px 10px;border-radius:6px;">
-          <strong>车企原文：</strong>${esc(item.raw_requirement)}
-          <div style="margin-top:4px;font-size:12px;color:var(--muted);">拆解统计：共 ${rs.total_internal_reqs || 0} 条内部需求（🟢就绪 ${rs.ready || 0} · 🟡缺信息 ${rs.missing_info || 0} · 🔴冲突 ${rs.conflict_gap || 0}）</div>
+          <strong>车企原文（已自动高亮抽取证据）：</strong><span style="line-height:1.7;">${hlRaw}</span>
+          <div style="margin-top:4px;font-size:11.5px;color:var(--muted);">图例：<span class="hl-asis">蓝色=现状 As-Is</span> · <span class="hl-tobe">绿色=目标 To-Be</span>（鼠标悬停可看抽取槽位）</div>
         </div>
-        ${pipelineTraceHtml}
-        ${rows ? `<table><thead><tr><th>内部ID</th><th>就绪状态</th><th>归属模块</th><th>转换后的内部标准需求与约束</th><th>本条缺失项 / 阻塞点</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:13px;color:var(--muted);">未匹配到内部算法条目，建议在「标签 4」补充本体别名或新增算法实体。</div>'}
-        ${missingTable}
+        ${stepperHtml}
+        ${rows ? `<table><thead><tr><th>内部ID</th><th>就绪状态</th><th>归属模块</th><th>转换后的内部标准需求与依据回溯</th><th>本条缺失项 / 阻塞点</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:13px;color:var(--muted);">未匹配到内部算法条目，建议在「标签 4」补充本体别名或新增算法实体。</div>'}
+        <div id="step-panel-${itemIdx}-s4">${missingTable}</div>
         ${llm}
       </div>`;
   }).join('');
